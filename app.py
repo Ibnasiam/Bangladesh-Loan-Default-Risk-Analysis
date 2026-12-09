@@ -1,860 +1,434 @@
-
 import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 
-# =========================================================
-# 1. PAGE CONFIGURATION
-# =========================================================
-
 st.set_page_config(
-    page_title="Bangladesh Banking Analytics",
+    page_title="Bangladesh Banking Risk | Research Dashboard",
     page_icon="🏦",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# =========================================================
-# 2. CUSTOM DESIGN / CSS
-# =========================================================
+# --------------------------- Professional theme ---------------------------
+NAVY = "#14263D"
+BLUE = "#326A9A"
+TEAL = "#168C88"
+GOLD = "#C69A45"
+INK = "#243449"
+MUTED = "#718096"
+BG = "#F3F6FA"
+BORDER = "#E3E9F0"
 
-st.markdown("""
+st.markdown(f"""
 <style>
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
-}
-
-.stApp {
-    background-color: #F5F7FB;
-}
-
-[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #10243A 0%, #183B56 100%);
-}
-
-[data-testid="stSidebar"] * {
-    color: #FFFFFF !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] label {
-    padding: 8px 12px;
-    border-radius: 8px;
-}
-
-.main-title {
-    font-size: 32px;
-    font-weight: 800;
-    color: #142B45;
-    margin-bottom: 2px;
-}
-
-.subtitle {
-    font-size: 14px;
-    color: #748196;
-    margin-bottom: 25px;
-}
-
-.section-title {
-    color: #142B45;
-    font-size: 22px;
-    font-weight: 700;
-    margin-top: 15px;
-}
-
-.kpi-card {
-    background: #FFFFFF;
-    border: 1px solid #E5EAF1;
-    border-radius: 13px;
-    padding: 19px;
-    box-shadow: 0 3px 12px rgba(20,43,69,0.04);
-    min-height: 112px;
-}
-
-.kpi-label {
-    font-size: 12px;
-    color: #778399;
-    font-weight: 600;
-    margin-bottom: 10px;
-}
-
-.kpi-value {
-    font-size: 27px;
-    color: #142B45;
-    font-weight: 800;
-}
-
-.kpi-note {
-    font-size: 11px;
-    color: #8490A3;
-    margin-top: 5px;
-}
-
-.insight-card {
-    background: #EAF1F8;
-    border-left: 4px solid #2D638B;
-    border-radius: 8px;
-    padding: 15px 18px;
-    color: #263D55;
-    margin: 12px 0;
-    font-size: 13px;
-}
-
-.footer {
-    text-align: center;
-    color: #8490A3;
-    font-size: 11px;
-    padding: 25px 0;
-}
-
-div[data-testid="stMetric"] {
-    background: white;
-    border: 1px solid #E5EAF1;
-    border-radius: 12px;
-    padding: 15px;
-}
-
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+html, body, [class*="css"] {{font-family:'DM Sans',sans-serif;}}
+.stApp {{background:{BG}; color:{INK};}}
+[data-testid="stSidebar"] {{background:linear-gradient(180deg,{NAVY},#1D3552);}}
+[data-testid="stSidebar"] * {{color:#F5F8FC !important;}}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {{color:#C8D3E0 !important;}}
+.hero {{background:linear-gradient(115deg,{NAVY},#244766 72%,#286D78);border-radius:18px;padding:1.6rem 1.8rem;color:white;margin:.3rem 0 1.3rem;}}
+.hero .kicker {{color:#D9B96F;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;}}
+.hero h1 {{color:white;font-family:Manrope,sans-serif;font-size:clamp(1.6rem,3vw,2.3rem);font-weight:800;margin:.4rem 0;}}
+.hero p {{color:#D8E3EE;margin:0;font-size:.94rem;}}
+.section-title {{color:{NAVY};font-family:Manrope,sans-serif;font-size:1.2rem;font-weight:800;margin:.6rem 0 .15rem;}}
+.section-sub {{color:{MUTED};font-size:.83rem;margin-bottom:.8rem;}}
+.kpi {{background:white;border:1px solid {BORDER};border-top:3px solid {BLUE};border-radius:13px;padding:1rem;min-height:118px;box-shadow:0 4px 15px rgba(28,48,72,.035);}}
+.kpi-label {{color:{MUTED};font-size:.7rem;font-weight:700;letter-spacing:.06em;}}
+.kpi-value {{color:{NAVY};font-family:Manrope,sans-serif;font-size:1.8rem;font-weight:800;margin-top:.3rem;}}
+.kpi-foot {{color:#8491A2;font-size:.72rem;margin-top:.15rem;}}
+.insight {{background:#EAF2F7;border:1px solid #D8E5EF;border-left:4px solid {TEAL};color:#29445D;padding:.9rem 1rem;border-radius:9px;margin:.5rem 0 1rem;font-size:.86rem;}}
+.note {{background:#FFF8E9;border:1px solid #F0E1BD;color:#735B2B;padding:.8rem .95rem;border-radius:9px;font-size:.82rem;margin:.5rem 0 .9rem;}}
+div[data-testid="stPlotlyChart"] {{background:white;border:1px solid {BORDER};border-radius:13px;padding:.3rem;}}
+div[data-testid="stDataFrame"] {{border:1px solid {BORDER};border-radius:10px;overflow:hidden;}}
+.footer {{border-top:1px solid {BORDER};color:#8491A2;text-align:center;padding:1.2rem 0 .5rem;font-size:.75rem;margin-top:2rem;}}
+#MainMenu, footer {{visibility:hidden;}}
 </style>
 """, unsafe_allow_html=True)
 
-# =========================================================
-# 3. LOAD DATA
-# =========================================================
 
-FILE_PATH = "Bangladesh_Loan_Default_Risk_Data_Collected.xlsx"
+# --------------------------- Data layer (OOP) ---------------------------
+class ResearchData:
+    """Loads and prepares the workbook used by the research dashboard."""
+    def __init__(self, path):
+        self.path = path
+
+    def load(self):
+        data = {
+            "sector": pd.read_excel(self.path, sheet_name="Sector_Annual"),
+            "bank_type": pd.read_excel(self.path, sheet_name="Sector_Bank_Type"),
+            "banks": pd.read_excel(self.path, sheet_name="Selected_Banks"),
+            "sources": pd.read_excel(self.path, sheet_name="Source_Log")
+        }
+        for frame in data.values():
+            if "Year" in frame.columns:
+                frame["Year"] = pd.to_numeric(frame["Year"], errors="coerce")
+        if "Bank_Name" in data["banks"]:
+            data["banks"]["Bank_Name"] = data["banks"]["Bank_Name"].astype("string").str.strip()
+        return data
 
 
-@st.cache_data
-def load_data():
-
-    sector = pd.read_excel(FILE_PATH, sheet_name="Sector_Annual")
-    bank_type = pd.read_excel(FILE_PATH, sheet_name="Sector_Bank_Type")
-    banks = pd.read_excel(FILE_PATH, sheet_name="Selected_Banks")
-    sources = pd.read_excel(FILE_PATH, sheet_name="Source_Log")
-
-    for df in [sector, bank_type, banks]:
-        if "Year" in df.columns:
-            df["Year"] = pd.to_numeric(df["Year"], errors="coerce")
-
-    return sector, bank_type, banks, sources
+@st.cache_data(show_spinner="Loading research workbook...")
+def load_data(path):
+    return ResearchData(path).load()
 
 
+FILE = "Bangladesh_Loan_Default_Risk_Data_Collected.xlsx"
 try:
-    sector_df, bank_type_df, banks_df, source_df = load_data()
-
-except Exception as e:
-    st.error(f"Dataset loading error: {e}")
-    st.info("Please verify the Excel filename and worksheet names.")
+    DATA = load_data(FILE)
+    sector = DATA["sector"].copy()
+    bank_type = DATA["bank_type"].copy()
+    banks = DATA["banks"].copy()
+    sources = DATA["sources"].copy()
+except Exception as exc:
+    st.error("Unable to load the Excel workbook.")
+    st.exception(exc)
+    st.info("Check the workbook filename, repository location and worksheet names.")
     st.stop()
 
 
-# =========================================================
-# 4. HELPER FUNCTIONS
-# =========================================================
-
-def get_numeric(df, column):
-
-    if column in df.columns:
-        return pd.to_numeric(df[column], errors="coerce")
-
-    return pd.Series(np.nan, index=df.index)
+# --------------------------- Helpers ---------------------------
+def num(df, col):
+    if col not in df.columns:
+        return pd.Series(np.nan, index=df.index, dtype="float64")
+    return pd.to_numeric(df[col], errors="coerce")
 
 
-def make_kpi(label, value, note):
+def pct(x):
+    return f"{x:.2f}%" if pd.notna(x) else "N/A"
 
+
+def kpi(label, value, foot, accent=BLUE):
     st.markdown(f"""
-    <div class="kpi-card">
-        <div class="kpi-label">{label}</div>
-        <div class="kpi-value">{value}</div>
-        <div class="kpi-note">{note}</div>
-    </div>
-    """, unsafe_allow_html=True)
+    <div class="kpi" style="border-top-color:{accent}">
+      <div class="kpi-label">{label}</div>
+      <div class="kpi-value">{value}</div>
+      <div class="kpi-foot">{foot}</div>
+    </div>""", unsafe_allow_html=True)
 
 
-def chart_style(fig):
+def section(title, subtitle=""):
+    st.markdown(f'<div class="section-title">{title}</div>', unsafe_allow_html=True)
+    if subtitle:
+        st.markdown(f'<div class="section-sub">{subtitle}</div>', unsafe_allow_html=True)
 
+
+def insight(text):
+    st.markdown(f'<div class="insight"><b>Research insight</b><br>{text}</div>', unsafe_allow_html=True)
+
+
+def note(text):
+    st.markdown(f'<div class="note">{text}</div>', unsafe_allow_html=True)
+
+
+def polish(fig, height=390):
     fig.update_layout(
-        template="plotly_white",
-        font=dict(
-            family="Inter",
-            color="#334155",
-            size=12
-        ),
-        title_font=dict(size=17, color="#142B45"),
-        plot_bgcolor="#FFFFFF",
-        paper_bgcolor="#FFFFFF",
-        margin=dict(l=20, r=20, t=65, b=25),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="left",
-            x=0
-        )
+        template="plotly_white", height=height,
+        font=dict(family="DM Sans", color=INK, size=12),
+        title_font=dict(family="Manrope", size=16, color=NAVY),
+        margin=dict(l=20, r=20, t=60, b=30),
+        paper_bgcolor="white", plot_bgcolor="white",
+        legend=dict(orientation="h", y=1.02, x=0),
+        hoverlabel=dict(bgcolor=NAVY, font_color="white")
     )
-
-    fig.update_xaxes(showgrid=False)
-    fig.update_yaxes(gridcolor="#E9EDF3")
-
+    fig.update_xaxes(showgrid=False, zeroline=False, linecolor=BORDER)
+    fig.update_yaxes(gridcolor="#EDF1F5", zeroline=False)
     return fig
 
 
-def show_insight(message):
-
-    st.markdown(
-        f'<div class="insight-card">💡 <b>Research Insight:</b> {message}</div>',
-        unsafe_allow_html=True
-    )
+def csv_download(frame, label, filename):
+    st.download_button(label, frame.to_csv(index=False).encode("utf-8-sig"),
+                       file_name=filename, mime="text/csv")
 
 
-# =========================================================
-# 5. SIDEBAR NAVIGATION AND FILTERS
-# =========================================================
-
+# --------------------------- Sidebar ---------------------------
 with st.sidebar:
-
-    st.markdown("## 🏦 BANKING ANALYTICS")
-    st.caption("Research & Risk Intelligence")
-
+    st.markdown("### 🏦 BANGLADESH BANKING")
+    st.caption("RESEARCH • ANALYTICS • RISK")
     st.divider()
-
-    page = st.radio(
-        "NAVIGATION",
-        [
-            "Executive Overview",
-            "Banking Sector",
-            "Bank Comparison",
-            "Financial Performance",
-            "Risk Relationships",
-            "Data & Research"
-        ]
-    )
-
+    page = st.radio("NAVIGATION", [
+        "Executive Overview", "Banking Sector", "Selected Bank Analysis",
+        "Financial Indicators", "Risk Relationships",
+        "Data Quality & Sources", "Research Findings"
+    ])
     st.divider()
-
-    st.markdown("### DATA FILTERS")
-
-    all_banks = sorted(banks_df["Bank_Name"].dropna().unique())
-
-    selected_banks = st.multiselect(
-        "Select Banks",
-        options=all_banks,
-        default=all_banks
-    )
-
-    years = sorted(
-        banks_df["Year"].dropna().astype(int).unique()
-    )
-
-    year_range = st.slider(
-        "Select Year Range",
-        min_value=int(min(years)),
-        max_value=int(max(years)),
-        value=(int(min(years)), int(max(years)))
-    )
-
+    st.markdown("### ANALYSIS FILTERS")
+    bank_list = sorted(banks["Bank_Name"].dropna().unique().tolist())
+    chosen_banks = st.multiselect("Selected banks", bank_list, default=bank_list)
+    years = sorted(banks["Year"].dropna().astype(int).unique().tolist())
+    if years:
+        year_range = st.slider("Bank analysis period", min(years), max(years), (min(years), max(years)))
+    else:
+        year_range = (0, 9999)
+    st.caption("Filters apply to selected-bank analysis.")
     st.divider()
+    st.markdown("**Study coverage**")
+    st.markdown("- Sector: 2015–2025\n- Selected banks: 2019–2024")
 
-    st.caption("Study Period")
-    st.markdown("**Sector:** 2015–2025")
-    st.markdown("**Selected Banks:** 2019–2024")
-    st.caption("Academic Research Dashboard")
-
-
-filtered_banks = banks_df[
-    (banks_df["Bank_Name"].isin(selected_banks)) &
-    (banks_df["Year"].between(year_range[0], year_range[1]))
+filtered = banks[
+    banks["Bank_Name"].isin(chosen_banks) &
+    banks["Year"].between(year_range[0], year_range[1])
 ].copy()
 
-# =========================================================
-# 6. HEADER
-# =========================================================
+st.markdown("""
+<div class="hero">
+  <div class="kicker">Bangladesh Banking Research</div>
+  <h1>Loan Default Risk Analysis</h1>
+  <p>Banking-sector trends, comparative performance and financial risk indicators.</p>
+</div>
+""", unsafe_allow_html=True)
 
-st.markdown(
-    '<div class="main-title">Bangladesh Loan Default Risk Analysis</div>',
-    unsafe_allow_html=True
-)
 
-st.markdown(
-    '<div class="subtitle">Banking Sector Trends, Comparative Performance & Financial Risk Indicators</div>',
-    unsafe_allow_html=True
-)
-
-# =========================================================
-# PAGE 1: EXECUTIVE OVERVIEW
-# =========================================================
-
+# =========================== 1. EXECUTIVE OVERVIEW ===========================
 if page == "Executive Overview":
-
-    st.markdown("## Executive Overview")
-
-    sector_valid = sector_df.dropna(
-        subset=["Gross_NPL_Ratio_pct_Calculated"]
-    ).sort_values("Year")
-
+    section("Executive Overview", "A high-level view of sector credit risk and selected-bank financial indicators.")
+    sector_valid = sector.dropna(subset=["Gross_NPL_Ratio_pct_Calculated"]).sort_values("Year")
     latest = sector_valid.iloc[-1] if not sector_valid.empty else None
+    latest_npl = num(sector_valid, "Gross_NPL_Ratio_pct_Calculated").iloc[-1] if latest is not None else np.nan
+    avg_npl = num(filtered, "Gross_NPL_Ratio_pct_Calculated").mean()
+    avg_roa = num(filtered, "ROA_pct_Calculated").mean()
+    avg_roe = num(filtered, "ROE_pct_Calculated").mean()
 
-    if not filtered_banks.empty:
+    cols = st.columns(4)
+    with cols[0]: kpi("LATEST SECTOR NPL", pct(latest_npl), f"Year {int(latest['Year'])}" if latest is not None else "Unavailable", BLUE)
+    with cols[1]: kpi("SELECTED BANKS", str(filtered["Bank_Name"].nunique()), "Banks in current filter", TEAL)
+    with cols[2]: kpi("AVERAGE BANK NPL", pct(avg_npl), "Selected bank-year observations", GOLD)
+    with cols[3]: kpi("AVERAGE BANK ROA", pct(avg_roa), "Calculated ROA", BLUE)
 
-        avg_npl = get_numeric(
-            filtered_banks, "Gross_NPL_Ratio_pct_Calculated"
-        ).mean()
-
-        avg_roa = get_numeric(
-            filtered_banks, "ROA_pct_Calculated"
-        ).mean()
-
-        avg_roe = get_numeric(
-            filtered_banks, "ROE_pct_Calculated"
-        ).mean()
-
-        avg_pc = get_numeric(
-            filtered_banks, "Provision_Coverage_pct_Calculated"
-        ).mean()
-
-    else:
-        avg_npl = avg_roa = avg_roe = avg_pc = np.nan
-
-    c1, c2, c3, c4 = st.columns(4)
-
-    with c1:
-        make_kpi(
-            "LATEST SECTOR NPL",
-            f"{latest['Gross_NPL_Ratio_pct_Calculated']:.2f}%"
-            if latest is not None else "N/A",
-            f"Year {int(latest['Year'])}" if latest is not None else "Unavailable"
-        )
-
-    with c2:
-        make_kpi(
-            "AVERAGE BANK NPL",
-            f"{avg_npl:.2f}%" if pd.notna(avg_npl) else "N/A",
-            "Selected banks and years"
-        )
-
-    with c3:
-        make_kpi(
-            "AVERAGE ROA",
-            f"{avg_roa:.2f}%" if pd.notna(avg_roa) else "N/A",
-            "Calculated profitability indicator"
-        )
-
-    with c4:
-        make_kpi(
-            "AVERAGE ROE",
-            f"{avg_roe:.2f}%" if pd.notna(avg_roe) else "N/A",
-            "Calculated profitability indicator"
-        )
-
-    st.write("")
-
-    left, right = st.columns([1.65, 1])
-
+    left, right = st.columns([1.5, 1])
     with left:
-
-        st.markdown("### Banking Sector NPL Trend")
-
+        section("Sector NPL trajectory", "Calculated sector ratio where total-loan data is available.")
         if not sector_valid.empty:
-
-            fig = px.area(
-                sector_valid,
-                x="Year",
-                y="Gross_NPL_Ratio_pct_Calculated",
-                markers=True,
-                labels={
-                    "Year": "Year",
-                    "Gross_NPL_Ratio_pct_Calculated": "NPL Ratio (%)"
-                }
-            )
-
-            fig.update_traces(
-                line_color="#2563A6",
-                fillcolor="rgba(37,99,166,0.12)"
-            )
-
-            st.plotly_chart(
-                chart_style(fig),
-                use_container_width=True
-            )
-
-    with right:
-
-        st.markdown("### Selected Bank Risk")
-
-        if not filtered_banks.empty:
-
-            risk_summary = filtered_banks.groupby("Bank_Name")[
-                "Gross_NPL_Ratio_pct_Calculated"
-            ].mean().reset_index()
-
-            fig = px.bar(
-                risk_summary.sort_values(
-                    "Gross_NPL_Ratio_pct_Calculated"
-                ),
-                x="Gross_NPL_Ratio_pct_Calculated",
-                y="Bank_Name",
-                orientation="h",
-                color="Gross_NPL_Ratio_pct_Calculated",
-                color_continuous_scale="Blues",
-                labels={
-                    "Gross_NPL_Ratio_pct_Calculated": "Average NPL (%)",
-                    "Bank_Name": "Bank"
-                }
-            )
-
-            st.plotly_chart(
-                chart_style(fig),
-                use_container_width=True
-            )
-
-    show_insight(
-        "The sector-level NPL trend and selected-bank indicators provide "
-        "two different perspectives on banking sector credit risk. "
-        "The selected banks do not represent the entire banking sector."
-    )
-
-    st.markdown("### Selected Bank Financial Snapshot")
-
-    if not filtered_banks.empty:
-
-        snapshot = filtered_banks.groupby("Bank_Name").agg(
-            Average_NPL=("Gross_NPL_Ratio_pct_Calculated", "mean"),
-            Average_ROA=("ROA_pct_Calculated", "mean"),
-            Average_ROE=("ROE_pct_Calculated", "mean"),
-            Average_Provision_Coverage=(
-                "Provision_Coverage_pct_Calculated", "mean"
-            )
-        ).round(2)
-
-        st.dataframe(snapshot, use_container_width=True)
-
-    else:
-        st.warning("Select at least one bank.")
-
-# =========================================================
-# PAGE 2: BANKING SECTOR
-# =========================================================
-
-elif page == "Banking Sector":
-
-    st.markdown("## Bangladesh Banking Sector Analysis")
-
-    sector_valid = sector_df.dropna(
-        subset=["Gross_NPL_Ratio_pct_Calculated"]
-    ).sort_values("Year")
-
-    st.markdown("### Historical NPL Ratio")
-
-    fig = px.line(
-        sector_valid,
-        x="Year",
-        y="Gross_NPL_Ratio_pct_Calculated",
-        markers=True,
-        text="Gross_NPL_Ratio_pct_Calculated",
-        labels={
-            "Gross_NPL_Ratio_pct_Calculated": "NPL Ratio (%)",
-            "Year": "Year"
-        }
-    )
-
-    fig.update_traces(
-        line=dict(color="#1D5D90", width=3),
-        marker=dict(size=9),
-        texttemplate="%{text:.2f}%",
-        textposition="top center"
-    )
-
-    st.plotly_chart(chart_style(fig), use_container_width=True)
-
-    if len(sector_valid) >= 2:
-
-        first = sector_valid.iloc[0]
-        last = sector_valid.iloc[-1]
-
-        show_insight(
-            f"The available calculated NPL ratio increased from "
-            f"{first['Gross_NPL_Ratio_pct_Calculated']:.2f}% in "
-            f"{int(first['Year'])} to "
-            f"{last['Gross_NPL_Ratio_pct_Calculated']:.2f}% in "
-            f"{int(last['Year'])}. This is a descriptive trend."
-        )
-
-    st.markdown("### NPL Ratio by Bank Type")
-
-    if "Gross_NPL_Ratio_pct_Reported" in bank_type_df.columns:
-
-        type_summary = bank_type_df.groupby(
-            "Bank_Type_As_Reported"
-        )["Gross_NPL_Ratio_pct_Reported"].mean().reset_index()
-
-        fig = px.bar(
-            type_summary,
-            x="Bank_Type_As_Reported",
-            y="Gross_NPL_Ratio_pct_Reported",
-            color="Bank_Type_As_Reported",
-            labels={
-                "Bank_Type_As_Reported": "Bank Type",
-                "Gross_NPL_Ratio_pct_Reported": "Average Reported NPL (%)"
-            }
-        )
-
-        st.plotly_chart(chart_style(fig), use_container_width=True)
-
-    st.info(
-        "Bank-type comparison uses reported NPL ratios because "
-        "category-level total loan data is unavailable."
-    )
-
-    with st.expander("View Sector Annual Dataset"):
-        st.dataframe(sector_df, use_container_width=True)
-
-    with st.expander("View Bank Type Dataset"):
-        st.dataframe(bank_type_df, use_container_width=True)
-
-# =========================================================
-# PAGE 3: BANK COMPARISON
-# =========================================================
-
-elif page == "Bank Comparison":
-
-    st.markdown("## Comparative Analysis of Selected Banks")
-
-    if filtered_banks.empty:
-
-        st.warning("No data available for the selected filters.")
-
-    else:
-
-        st.markdown("### NPL Ratio Comparison")
-
-        fig = px.line(
-            filtered_banks.sort_values("Year"),
-            x="Year",
-            y="Gross_NPL_Ratio_pct_Calculated",
-            color="Bank_Name",
-            markers=True,
-            labels={
-                "Year": "Year",
-                "Gross_NPL_Ratio_pct_Calculated": "NPL Ratio (%)",
-                "Bank_Name": "Bank"
-            }
-        )
-
-        st.plotly_chart(chart_style(fig), use_container_width=True)
-
-        st.markdown("### Average NPL Ranking")
-
-        npl_summary = filtered_banks.groupby("Bank_Name")[
-            "Gross_NPL_Ratio_pct_Calculated"
-        ].mean().reset_index().sort_values(
-            "Gross_NPL_Ratio_pct_Calculated"
-        )
-
-        fig = px.bar(
-            npl_summary,
-            x="Gross_NPL_Ratio_pct_Calculated",
-            y="Bank_Name",
-            orientation="h",
-            color="Gross_NPL_Ratio_pct_Calculated",
-            color_continuous_scale="Blues",
-            labels={
-                "Gross_NPL_Ratio_pct_Calculated": "Average NPL (%)",
-                "Bank_Name": "Bank"
-            }
-        )
-
-        st.plotly_chart(chart_style(fig), use_container_width=True)
-
-        st.markdown("### Comparative Statistics")
-
-        comparison = filtered_banks.groupby("Bank_Name").agg(
-            Mean=("Gross_NPL_Ratio_pct_Calculated", "mean"),
-            Median=("Gross_NPL_Ratio_pct_Calculated", "median"),
-            Minimum=("Gross_NPL_Ratio_pct_Calculated", "min"),
-            Maximum=("Gross_NPL_Ratio_pct_Calculated", "max"),
-            Standard_Deviation=("Gross_NPL_Ratio_pct_Calculated", "std")
-        ).round(2)
-
-        st.dataframe(comparison, use_container_width=True)
-
-# =========================================================
-# PAGE 4: FINANCIAL PERFORMANCE
-# =========================================================
-
-elif page == "Financial Performance":
-
-    st.markdown("## Financial Performance Analysis")
-
-    if filtered_banks.empty:
-
-        st.warning("No data available for selected filters.")
-
-    else:
-
-        indicators = {
-            "Return on Assets (ROA)": "ROA_pct_Calculated",
-            "Return on Equity (ROE)": "ROE_pct_Calculated",
-            "Provision Coverage": "Provision_Coverage_pct_Calculated"
-        }
-
-        selected_indicator = st.selectbox(
-            "Choose Financial Indicator",
-            list(indicators.keys())
-        )
-
-        col = indicators[selected_indicator]
-
-        indicator_data = filtered_banks.dropna(subset=[col])
-
-        if not indicator_data.empty:
-
-            summary = indicator_data.groupby("Bank_Name")[
-                col
-            ].mean().reset_index()
-
-            fig = px.bar(
-                summary,
-                x="Bank_Name",
-                y=col,
-                color="Bank_Name",
-                labels={
-                    "Bank_Name": "Bank",
-                    col: selected_indicator
-                }
-            )
-
-            st.plotly_chart(chart_style(fig), use_container_width=True)
-
-            fig = px.line(
-                indicator_data.sort_values("Year"),
-                x="Year",
-                y=col,
-                color="Bank_Name",
-                markers=True
-            )
-
-            st.plotly_chart(chart_style(fig), use_container_width=True)
-
-            st.dataframe(summary.round(2), use_container_width=True)
-
+            fig = px.area(sector_valid, x="Year", y="Gross_NPL_Ratio_pct_Calculated",
+                          markers=True, labels={"Gross_NPL_Ratio_pct_Calculated":"NPL ratio (%)"})
+            fig.update_traces(line_color=BLUE, fillcolor="rgba(50,106,154,.12)", marker_color=TEAL)
+            st.plotly_chart(polish(fig), use_container_width=True)
         else:
-
-            st.info("No available observations for this indicator.")
-
-    show_insight(
-        "ROA and ROE are calculated using consistent formulas "
-        "in this study. Provision Coverage is a calculated indicator "
-        "and should not automatically be interpreted as a regulatory "
-        "provision adequacy ratio."
-    )
-
-# =========================================================
-# PAGE 5: RISK RELATIONSHIPS
-# =========================================================
-
-elif page == "Risk Relationships":
-
-    st.markdown("## Relationship Between Financial Indicators")
-
-    corr_cols = [
-        "Gross_NPL_Ratio_pct_Calculated",
-        "ROA_pct_Calculated",
-        "ROE_pct_Calculated",
-        "Provision_Coverage_pct_Calculated"
-    ]
-
-    corr_labels = {
-        "Gross_NPL_Ratio_pct_Calculated": "NPL Ratio",
-        "ROA_pct_Calculated": "ROA",
-        "ROE_pct_Calculated": "ROE",
-        "Provision_Coverage_pct_Calculated": "Provision Coverage"
-    }
-
-    if not filtered_banks.empty:
-
-        corr_data = filtered_banks[corr_cols].rename(
-            columns=corr_labels
-        )
-
-        corr_matrix = corr_data.corr()
-
-        fig = px.imshow(
-            corr_matrix,
-            text_auto=".2f",
-            color_continuous_scale="RdBu_r",
-            zmin=-1,
-            zmax=1,
-            aspect="auto",
-            title="Correlation Matrix"
-        )
-
-        st.plotly_chart(chart_style(fig), use_container_width=True)
-
-        st.markdown("### NPL Ratio vs Profitability")
-
-        left, right = st.columns(2)
-
-        with left:
-
-            fig = px.scatter(
-                filtered_banks,
-                x="Gross_NPL_Ratio_pct_Calculated",
-                y="ROA_pct_Calculated",
-                color="Bank_Name",
-                hover_data=["Year"],
-                trendline="ols",
-                labels={
-                    "Gross_NPL_Ratio_pct_Calculated": "NPL Ratio (%)",
-                    "ROA_pct_Calculated": "ROA (%)"
-                }
-            )
-
-            st.plotly_chart(chart_style(fig), use_container_width=True)
-
-        with right:
-
-            fig = px.scatter(
-                filtered_banks,
-                x="Gross_NPL_Ratio_pct_Calculated",
-                y="ROE_pct_Calculated",
-                color="Bank_Name",
-                hover_data=["Year"],
-                trendline="ols",
-                labels={
-                    "Gross_NPL_Ratio_pct_Calculated": "NPL Ratio (%)",
-                    "ROE_pct_Calculated": "ROE (%)"
-                }
-            )
-
-            st.plotly_chart(chart_style(fig), use_container_width=True)
-
-        st.warning(
-            "Correlation shows statistical association, not causation. "
-            "The analysis is exploratory and based on a limited number "
-            "of bank-year observations."
-        )
-
+            st.warning("No calculated sector NPL observations.")
+    with right:
+        section("Average NPL by bank", "Current filter.")
+        if not filtered.empty:
+            avg = filtered.groupby("Bank_Name", as_index=False)["Gross_NPL_Ratio_pct_Calculated"].mean().sort_values("Gross_NPL_Ratio_pct_Calculated")
+            fig = px.bar(avg, x="Gross_NPL_Ratio_pct_Calculated", y="Bank_Name", orientation="h",
+                         color="Gross_NPL_Ratio_pct_Calculated", color_continuous_scale=["#B9D9D5",TEAL,NAVY])
+            fig.update_layout(coloraxis_showscale=False)
+            st.plotly_chart(polish(fig), use_container_width=True)
+        else:
+            st.info("Select at least one bank.")
+    if len(sector_valid) > 1:
+        first, last = sector_valid.iloc[0], sector_valid.iloc[-1]
+        change = last["Gross_NPL_Ratio_pct_Calculated"] - first["Gross_NPL_Ratio_pct_Calculated"]
+        insight(f"Available sector NPL observations changed by {change:.2f} percentage points between {int(first['Year'])} and {int(last['Year'])}. This is a descriptive trend, not a causal finding.")
+    section("Selected-bank financial snapshot")
+    if not filtered.empty:
+        summary = filtered.groupby("Bank_Name").agg(
+            Average_NPL=("Gross_NPL_Ratio_pct_Calculated","mean"),
+            Average_ROA=("ROA_pct_Calculated","mean"),
+            Average_ROE=("ROE_pct_Calculated","mean"),
+            Average_Provision_Coverage=("Provision_Coverage_pct_Calculated","mean")
+        ).round(2).reset_index()
+        st.dataframe(summary, use_container_width=True, hide_index=True)
     else:
+        st.info("No records match the current filters.")
 
-        st.warning("Select at least one bank to view relationships.")
 
-# =========================================================
-# PAGE 6: DATA & RESEARCH
-# =========================================================
+# =========================== 2. SECTOR ===========================
+elif page == "Banking Sector":
+    section("Banking Sector Analysis", "Historical sector-level NPL ratios and reported bank-type comparison.")
+    sector_valid = sector.dropna(subset=["Gross_NPL_Ratio_pct_Calculated"]).sort_values("Year")
+    section("Historical sector NPL ratio", "Calculated ratio: gross NPL divided by total loans, multiplied by 100.")
+    if not sector_valid.empty:
+        fig = px.line(sector_valid, x="Year", y="Gross_NPL_Ratio_pct_Calculated",
+                      markers=True, text="Gross_NPL_Ratio_pct_Calculated",
+                      labels={"Gross_NPL_Ratio_pct_Calculated":"NPL ratio (%)"})
+        fig.update_traces(line=dict(color=BLUE,width=3), marker=dict(size=9,color=TEAL),
+                          texttemplate="%{text:.2f}%", textposition="top center")
+        st.plotly_chart(polish(fig, 430), use_container_width=True)
+        if len(sector_valid)>1:
+            a,b=sector_valid.iloc[0],sector_valid.iloc[-1]
+            insight(f"The available calculated sector NPL ratio moved from {a['Gross_NPL_Ratio_pct_Calculated']:.2f}% in {int(a['Year'])} to {b['Gross_NPL_Ratio_pct_Calculated']:.2f}% in {int(b['Year'])}.")
+    note("Sector-level calculated NPL ratios are not available for every year. Missing denominators are not treated as zero.")
+    section("Reported NPL ratio by bank type")
+    if "Gross_NPL_Ratio_pct_Reported" in bank_type.columns:
+        type_avg=bank_type.groupby("Bank_Type_As_Reported",dropna=False)["Gross_NPL_Ratio_pct_Reported"].mean().reset_index()
+        type_avg=type_avg.dropna(subset=["Gross_NPL_Ratio_pct_Reported"])
+        if not type_avg.empty:
+            fig=px.bar(type_avg,x="Bank_Type_As_Reported",y="Gross_NPL_Ratio_pct_Reported",
+                       color="Bank_Type_As_Reported",labels={"Gross_NPL_Ratio_pct_Reported":"Average reported NPL (%)"})
+            st.plotly_chart(polish(fig,370),use_container_width=True)
+    note("Bank-type total-loan data is unavailable. The chart therefore uses reported ratios, not recalculated ratios.")
+    with st.expander("View sector annual data"): st.dataframe(sector,use_container_width=True,hide_index=True)
+    with st.expander("View bank-type data"): st.dataframe(bank_type,use_container_width=True,hide_index=True)
 
-elif page == "Data & Research":
 
-    st.markdown("## Data Explorer & Research Information")
+# =========================== 3. BANK ANALYSIS ===========================
+elif page == "Selected Bank Analysis":
+    section("Selected Bank Analysis", "Compare the five selected private commercial banks over the chosen period.")
+    if filtered.empty:
+        st.warning("No observations match the current filters.")
+    else:
+        section("NPL ratio trend", "Calculated NPL ratio by bank and year.")
+        fig=px.line(filtered.sort_values("Year"),x="Year",y="Gross_NPL_Ratio_pct_Calculated",
+                    color="Bank_Name",markers=True,labels={"Gross_NPL_Ratio_pct_Calculated":"NPL ratio (%)"})
+        st.plotly_chart(polish(fig,420),use_container_width=True)
+        left,right=st.columns(2)
+        with left:
+            section("Average NPL comparison")
+            avg=filtered.groupby("Bank_Name",as_index=False)["Gross_NPL_Ratio_pct_Calculated"].mean().sort_values("Gross_NPL_Ratio_pct_Calculated")
+            fig=px.bar(avg,x="Gross_NPL_Ratio_pct_Calculated",y="Bank_Name",orientation="h",
+                       color="Gross_NPL_Ratio_pct_Calculated",color_continuous_scale=["#B9D9D5",TEAL,NAVY])
+            fig.update_layout(coloraxis_showscale=False)
+            st.plotly_chart(polish(fig,350),use_container_width=True)
+        with right:
+            section("NPL distribution")
+            fig=px.box(filtered,x="Bank_Name",y="Gross_NPL_Ratio_pct_Calculated",color="Bank_Name")
+            st.plotly_chart(polish(fig,350),use_container_width=True)
+        section("Comparative descriptive statistics")
+        stats=filtered.groupby("Bank_Name").agg(
+            Mean=("Gross_NPL_Ratio_pct_Calculated","mean"),
+            Median=("Gross_NPL_Ratio_pct_Calculated","median"),
+            Minimum=("Gross_NPL_Ratio_pct_Calculated","min"),
+            Maximum=("Gross_NPL_Ratio_pct_Calculated","max"),
+            Standard_Deviation=("Gross_NPL_Ratio_pct_Calculated","std"),
+            Observations=("Gross_NPL_Ratio_pct_Calculated","count")
+        ).round(2).reset_index()
+        st.dataframe(stats,use_container_width=True,hide_index=True)
+        csv_download(stats,"Download comparison table","bank_comparison.csv")
 
-    data_tab, source_tab, finding_tab, limitation_tab = st.tabs([
-        "Data Explorer",
-        "Source Log",
-        "Research Findings",
-        "Limitations"
-    ])
 
-    with data_tab:
+# =========================== 4. FINANCIAL INDICATORS ===========================
+elif page == "Financial Indicators":
+    section("Financial Performance", "Compare profitability and provision coverage across selected banks.")
+    if filtered.empty:
+        st.warning("No observations match the current filters.")
+    else:
+        indicator_map={"Return on Assets (ROA)":"ROA_pct_Calculated",
+                       "Return on Equity (ROE)":"ROE_pct_Calculated",
+                       "Provision Coverage":"Provision_Coverage_pct_Calculated"}
+        choice=st.selectbox("Choose an indicator",list(indicator_map))
+        col=indicator_map[choice]
+        plot_data=filtered.copy()
+        plot_data[col]=num(plot_data,col)
+        plot_data=plot_data.dropna(subset=[col])
+        if plot_data.empty:
+            st.info("No non-missing values for this indicator in the selected period.")
+        else:
+            avg=plot_data.groupby("Bank_Name",as_index=False)[col].mean()
+            section(f"{choice}: bank comparison")
+            fig=px.bar(avg.sort_values(col),x=col,y="Bank_Name",orientation="h",
+                       color=col,color_continuous_scale=["#C7DCEB",BLUE,NAVY])
+            fig.update_layout(coloraxis_showscale=False)
+            st.plotly_chart(polish(fig,380),use_container_width=True)
+            section(f"{choice}: yearly trend")
+            fig=px.line(plot_data.sort_values("Year"),x="Year",y=col,color="Bank_Name",markers=True)
+            st.plotly_chart(polish(fig,390),use_container_width=True)
+            st.dataframe(avg.round(2),use_container_width=True,hide_index=True)
+    note("ROA and ROE use calculated values for consistent comparison. Provision Coverage is a project-calculated indicator, not automatically a regulatory adequacy ratio.")
 
-        dataset_name = st.selectbox(
-            "Select Dataset",
-            [
-                "Selected Banks",
-                "Sector Annual",
-                "Sector Bank Type"
-            ]
-        )
 
-        dataset_map = {
-            "Selected Banks": filtered_banks,
-            "Sector Annual": sector_df,
-            "Sector Bank Type": bank_type_df
-        }
+# =========================== 5. RISK RELATIONSHIPS ===========================
+elif page == "Risk Relationships":
+    section("Risk Relationship Analysis", "Explore relationships among NPL ratio, profitability and provision coverage.")
+    if filtered.empty:
+        st.warning("Select at least one bank and a valid year range.")
+    else:
+        cols=["Gross_NPL_Ratio_pct_Calculated","ROA_pct_Calculated","ROE_pct_Calculated","Provision_Coverage_pct_Calculated"]
+        labels={"Gross_NPL_Ratio_pct_Calculated":"NPL Ratio","ROA_pct_Calculated":"ROA",
+                "ROE_pct_Calculated":"ROE","Provision_Coverage_pct_Calculated":"Provision Coverage"}
+        corr=filtered[cols].apply(pd.to_numeric,errors="coerce").rename(columns=labels).corr()
+        section("Dynamic correlation matrix","Recalculated from the currently selected banks and years.")
+        fig=px.imshow(corr,text_auto=".2f",zmin=-1,zmax=1,color_continuous_scale="RdBu_r",aspect="auto")
+        st.plotly_chart(polish(fig,420),use_container_width=True)
+        st.caption(f"Current selection: {len(filtered)} bank-year records. Pairwise correlations use available observations.")
+        section("Explore two indicators")
+        x=st.selectbox("X-axis indicator",list(labels.values()),index=0)
+        y=st.selectbox("Y-axis indicator",list(labels.values()),index=1)
+        plot_data=filtered[cols].apply(pd.to_numeric,errors="coerce").rename(columns=labels)
+        plot_data["Bank_Name"]=filtered["Bank_Name"].values
+        plot_data["Year"]=filtered["Year"].values
+        plot_data=plot_data.dropna(subset=[x,y])
+        if not plot_data.empty:
+            fig=px.scatter(plot_data,x=x,y=y,color="Bank_Name",hover_data=["Year"],trendline="ols")
+            st.plotly_chart(polish(fig,420),use_container_width=True)
+            r=plot_data[x].corr(plot_data[y])
+            if pd.notna(r): insight(f"Pearson correlation between {x} and {y} for the current selection is {r:.2f}. This indicates association, not causation.")
+        else:
+            st.info("Not enough paired observations for this selection.")
+    note("Filtered dashboard correlations can differ from the full-sample correlations reported in the research notebook.")
 
-        chosen_data = dataset_map[dataset_name]
 
-        st.write(f"Records: {chosen_data.shape[0]} | Columns: {chosen_data.shape[1]}")
+# =========================== 6. DATA QUALITY & SOURCES ===========================
+elif page == "Data Quality & Sources":
+    section("Data Quality & Source Transparency", "Inspect dataset coverage, missing values, duplicates and source documentation.")
+    frames={"Sector Annual":sector,"Sector Bank Type":bank_type,"Selected Banks":banks,"Source Log":sources}
+    total_cells=sum(df.size for df in frames.values())
+    missing=sum(int(df.isna().sum().sum()) for df in frames.values())
+    completeness=(100*(total_cells-missing)/total_cells) if total_cells else np.nan
+    c1,c2,c3=st.columns(3)
+    with c1: kpi("TOTAL RECORDS",f"{sum(len(df) for df in frames.values()):,}","Across four worksheets",BLUE)
+    with c2: kpi("CELL COMPLETENESS",pct(completeness),"Non-missing cells / all cells",TEAL)
+    with c3: kpi("MISSING CELLS",f"{missing:,}","Not replaced with zero",GOLD)
+    section("Dataset structure")
+    structure=pd.DataFrame([{"Dataset":name,"Rows":len(df),"Columns":len(df.columns),"Missing cells":int(df.isna().sum().sum())} for name,df in frames.items()])
+    st.dataframe(structure,use_container_width=True,hide_index=True)
+    section("Missing values by column")
+    choice=st.selectbox("Dataset to inspect",list(frames))
+    chosen=frames[choice]
+    report=chosen.isna().sum().rename("Missing_Count").reset_index().rename(columns={"index":"Column"})
+    report["Missing_Percent"]=(report["Missing_Count"]/len(chosen)*100).round(2) if len(chosen) else 0
+    report=report[report["Missing_Count"]>0].sort_values("Missing_Count",ascending=False)
+    if report.empty: st.success("No missing values in this worksheet.")
+    else: st.dataframe(report,use_container_width=True,hide_index=True)
+    section("Duplicate record check")
+    duplicates=pd.DataFrame([{"Dataset":name,"Full-row duplicates":int(df.duplicated().sum())} for name,df in frames.items()])
+    st.dataframe(duplicates,use_container_width=True,hide_index=True)
+    section("Source log")
+    st.dataframe(sources,use_container_width=True,hide_index=True)
+    csv_download(sources,"Download source log","research_source_log.csv")
+    note("Cell completeness is a structural check only. It does not independently establish the reliability or accuracy of the underlying sources.")
 
-        st.dataframe(
-            chosen_data,
-            use_container_width=True,
-            hide_index=True
-        )
 
-        csv = chosen_data.to_csv(index=False).encode("utf-8-sig")
+# =========================== 7. RESEARCH FINDINGS ===========================
+elif page == "Research Findings":
+    section("Research Findings & Interpretation", "Current-filter findings are calculated from the loaded dataset.")
+    sector_valid=sector.dropna(subset=["Gross_NPL_Ratio_pct_Calculated"]).sort_values("Year")
+    st.markdown("#### 1. Banking sector trend")
+    if len(sector_valid)>1:
+        a,b=sector_valid.iloc[0],sector_valid.iloc[-1]
+        change=b["Gross_NPL_Ratio_pct_Calculated"]-a["Gross_NPL_Ratio_pct_Calculated"]
+        st.write(f"Available calculated sector NPL ratio changed from **{a['Gross_NPL_Ratio_pct_Calculated']:.2f}%** in **{int(a['Year'])}** to **{b['Gross_NPL_Ratio_pct_Calculated']:.2f}%** in **{int(b['Year'])}**, a change of **{change:.2f} percentage points**.")
+    else: st.info("Insufficient sector observations.")
+    st.markdown("#### 2. Selected-bank comparison")
+    if not filtered.empty:
+        avg=filtered.groupby("Bank_Name")["Gross_NPL_Ratio_pct_Calculated"].mean().dropna().sort_values()
+        if len(avg):
+            st.write(f"In the current selection, **{avg.index[0]}** has the lowest average NPL ratio (**{avg.iloc[0]:.2f}%**) and **{avg.index[-1]}** the highest (**{avg.iloc[-1]:.2f}%**).")
+        else: st.info("No NPL observations in current selection.")
+    else: st.info("Select banks and years to generate findings.")
+    st.markdown("#### 3. NPL and profitability relationships")
+    if not filtered.empty:
+        p=filtered[["Gross_NPL_Ratio_pct_Calculated","ROA_pct_Calculated","ROE_pct_Calculated"]].apply(pd.to_numeric,errors="coerce")
+        r1=p["Gross_NPL_Ratio_pct_Calculated"].corr(p["ROA_pct_Calculated"])
+        r2=p["Gross_NPL_Ratio_pct_Calculated"].corr(p["ROE_pct_Calculated"])
+        st.write(f"Current-filter Pearson correlations: NPL vs ROA = **{r1:.2f}**; NPL vs ROE = **{r2:.2f}**." if pd.notna(r1) and pd.notna(r2) else "Insufficient paired observations to calculate both correlations.")
+    st.markdown("#### 4. Interpretation and limitations")
+    st.markdown("""
+    - Correlation indicates association and does not prove causation.
+    - The five selected private commercial banks do not represent all banks in Bangladesh.
+    - Missing values remain missing and are not treated as zero.
+    - Some regulatory NPL/provision values may use Solo basis while financial indicators may use Consolidated basis.
+    - Reported and calculated ROA/ROE may differ because of reporting definitions or adjustments.
+    - Classification and provisioning policy changes over time may affect comparability.
+    - Sector-level calculated NPL ratios are unavailable for 2015–2019 due to missing total-loan data.
+    """)
 
-        st.download_button(
-            "⬇ Download Dataset (CSV)",
-            data=csv,
-            file_name=f"{dataset_name.lower().replace(' ', '_')}.csv",
-            mime="text/csv"
-        )
-
-    with source_tab:
-
-        st.markdown("### Research Data Sources")
-        st.dataframe(source_df, use_container_width=True)
-
-        source_csv = source_df.to_csv(index=False).encode("utf-8-sig")
-
-        st.download_button(
-            "⬇ Download Source Log",
-            data=source_csv,
-            file_name="research_source_log.csv",
-            mime="text/csv"
-        )
-
-    with finding_tab:
-
-        st.markdown("### Major Research Findings")
-
-        findings = [
-            "The available sector-level calculated NPL ratio increased from 7.66% in 2020 to 30.60% in 2025.",
-            "Eastern Bank PLC recorded the lowest average NPL ratio among the five selected banks.",
-            "Dutch-Bangla Bank PLC recorded the highest average NPL ratio among the five selected banks.",
-            "NPL ratio showed negative correlations with ROA (-0.40) and ROE (-0.31) in the full selected-bank dataset.",
-            "ROA and ROE showed a strong positive correlation (0.93).",
-            "NPL ratio and Provision Coverage showed a negative correlation (-0.61)."
-        ]
-
-        for i, finding in enumerate(findings, 1):
-            st.markdown(f"**{i}.** {finding}")
-
-        st.caption(
-            "Correlation values above refer to the complete 30-observation "
-            "analysis, not necessarily the currently selected filter."
-        )
-
-    with limitation_tab:
-
-        st.markdown("### Research Limitations")
-
-        limitations = [
-            "Sector-level NPL ratio for 2015–2019 could not be calculated due to unavailable total loan data.",
-            "Bank-type total loan data was unavailable, so reported NPL ratios were used.",
-            "The selected-bank analysis covers five private commercial banks only.",
-            "Some NPL and provision figures may use Solo basis while some financial indicators may use Consolidated basis.",
-            "Reported and calculated ROA and ROE may differ due to reporting definitions or adjustments.",
-            "The study has only 30 bank-year observations, so correlation findings should be interpreted cautiously.",
-            "Changes in Bangladesh Bank regulations and loan classification policies may affect comparability over time."
-        ]
-
-        for i, item in enumerate(limitations, 1):
-            st.markdown(f"**{i}.** {item}")
-
-# =========================================================
-# 7. FOOTER
-# =========================================================
-
-st.divider()
 
 st.markdown("""
 <div class="footer">
-    <b>Bangladesh Loan Default Risk Analysis</b><br>
-    Academic Research Project | Banking Sector Analysis<br>
-    Data-driven research using Python, Pandas and Plotly
+<b>Bangladesh Loan Default Risk Analysis</b><br>
+Academic Research Dashboard · Python · Pandas · Plotly<br>
+Descriptive and exploratory analysis based on the documented research dataset.
 </div>
 """, unsafe_allow_html=True)
