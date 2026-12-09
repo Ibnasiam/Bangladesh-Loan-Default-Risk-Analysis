@@ -11,25 +11,24 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --------------------------- Editorial Emerald & Charcoal Theme ---------------------------
-CHARCOAL = "#18181B"     # Primary headings & dark ink
+# --------------------------- Executive Monochrome & Burgundy Theme ---------------------------
+CARBON   = "#111113"     # Primary dark / active states / headings
 INK      = "#27272A"     # Body text
-MUTED    = "#64748B"     # Secondary / caption text
-EMERALD  = "#0F5132"     # Primary brand accent (deep forest green)
-TEAL     = "#0D7A67"     # Secondary accent
-COPPER   = "#C25E28"     # Warm contrast accent
-OCHRE    = "#B78328"     # Highlight / gold-ochre accent
-BG       = "#F6F7F5"     # Clean warm alabaster canvas
-SURFACE  = "#FFFFFF"     # Pure white elevated cards
-BORDER   = "#E4E6E1"     # Subtle hairline border
+MUTED    = "#71717A"     # Secondary / caption text
+ACCENT   = "#9F1239"     # Refined deep burgundy (primary accent)
+SLATE    = "#3F3F46"     # Secondary neutral dark
+BRONZE   = "#B45309"     # Subtle warm highlight
+BG       = "#F7F7F8"     # Crisp light gray canvas
+SURFACE  = "#FFFFFF"     # Pure white cards
+BORDER   = "#E4E4E7"     # Clean hairline border
 
 SERIES_COLORS = [
-    "#0F5132",  # Forest Emerald
-    "#C25E28",  # Warm Copper
-    "#0D7A67",  # Deep Jade
-    "#B78328",  # Ochre Gold
-    "#6D4C7D",  # Muted Plum
-    "#4B5563",  # Slate Graphite
+    "#18181B",  # Carbon
+    "#9F1239",  # Deep Burgundy
+    "#52525B",  # Graphite
+    "#B45309",  # Warm Bronze
+    "#7C3AED",  # Muted Violet
+    "#A1A1AA",  # Cool Silver
 ]
 
 st.markdown(f"""
@@ -46,110 +45,137 @@ html, body, [class*="css"] {{
     color: {INK};
 }}
 
-/* Clean Light Sidebar */
+/* ---------------- Sidebar Redesign ---------------- */
 [data-testid="stSidebar"] {{
     background-color: {SURFACE};
     border-right: 1px solid {BORDER};
 }}
-[data-testid="stSidebar"] * {{
-    color: {INK};
+[data-testid="stSidebar"] > div:first-child {{
+    padding-top: 1.2rem;
 }}
-[data-testid="stSidebar"] .sidebar-brand {{
-    padding: 0.4rem 0 0.2rem;
+.sidebar-brand {{
+    padding: 0.2rem 0.2rem 0.6rem;
 }}
-[data-testid="stSidebar"] .sidebar-brand h3 {{
+.sidebar-brand .brand-title {{
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-weight: 800;
-    font-size: 1.05rem;
-    color: {CHARCOAL};
-    letter-spacing: -0.01em;
+    font-size: 1.02rem;
+    color: {CARBON};
+    letter-spacing: -0.02em;
     margin: 0;
 }}
-[data-testid="stSidebar"] .sidebar-brand p {{
+.sidebar-brand .brand-sub {{
+    font-size: 0.67rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: {MUTED};
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+}}
+.sidebar-section-label {{
     font-size: 0.68rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    color: {EMERALD};
+    letter-spacing: 0.09em;
+    color: {MUTED};
     text-transform: uppercase;
-    margin: 0.2rem 0 0;
+    margin: 0.8rem 0 0.45rem 0.15rem;
 }}
 
-/* Styled Sidebar Radio Navigation */
-[data-testid="stSidebar"] div[role="radiogroup"] > label {{
+/* Hide default Streamlit radio circles & turn into clean SaaS nav buttons */
+[data-testid="stSidebar"] div[role="radiogroup"] {{
+    gap: 0.22rem;
+}}
+[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {{
+    display: none !important;
+}}
+[data-testid="stSidebar"] div[role="radiogroup"] label {{
+    width: 100%;
     background: transparent;
-    border-radius: 9px;
-    padding: 0.45rem 0.7rem;
-    margin-bottom: 0.18rem;
+    border-radius: 8px;
+    padding: 0.52rem 0.85rem !important;
+    margin: 0 !important;
     border: 1px solid transparent;
-    transition: all 0.16s ease;
+    transition: all 0.15s ease;
+    cursor: pointer;
 }}
-[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {{
-    background: #F0F4F2;
-    border-color: #DCE6E0;
+[data-testid="stSidebar"] div[role="radiogroup"] label p {{
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+    color: {SLATE} !important;
+    margin: 0 !important;
 }}
-[data-testid="stSidebar"] div[role="radiogroup"] > label[data-checked="true"],
-[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {{
-    background: #E9F3EE;
-    border-color: #C5DFD2;
-    font-weight: 600;
+[data-testid="stSidebar"] div[role="radiogroup"] label:hover {{
+    background: #F4F4F5;
+}}
+[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {{
+    background: {CARBON} !important;
+    border-color: {CARBON} !important;
+    box-shadow: 0 2px 6px rgba(17, 17, 19, 0.14);
+}}
+[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {{
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
 }}
 
-/* Hero Banner (Deep Forest & Graphite with subtle grid texture) */
+/* Override default red/pink multiselect tags in sidebar */
+[data-testid="stSidebar"] span[data-baseweb="tag"] {{
+    background-color: #27272A !important;
+    color: #FFFFFF !important;
+    border-radius: 6px !important;
+    font-size: 0.76rem !important;
+}}
+[data-testid="stSidebar"] span[data-baseweb="tag"] svg {{
+    fill: #D4D4D8 !important;
+}}
+
+/* ---------------- Clean Editorial Header ---------------- */
 .hero {{
-    position: relative;
-    background:
-        radial-gradient(circle at 88% 20%, rgba(194, 94, 40, 0.22), transparent 42%),
-        linear-gradient(125deg, #132A22 0%, #173B2E 58%, #1E4D3C 100%);
-    border-radius: 18px;
-    padding: 1.75rem 2rem;
-    color: #FFFFFF;
-    margin: 0.2rem 0 1.4rem;
-    box-shadow: 0 12px 30px -10px rgba(19, 42, 34, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    overflow: hidden;
+    background: {SURFACE};
+    border: 1px solid {BORDER};
+    border-left: 4px solid {CARBON};
+    border-radius: 14px;
+    padding: 1.5rem 1.8rem;
+    margin: 0.15rem 0 1.4rem;
+    box-shadow: 0 1px 3px rgba(17, 17, 19, 0.04);
 }}
 .hero .kicker {{
     display: inline-block;
-    color: #F3C692;
-    background: rgba(243, 198, 146, 0.12);
-    border: 1px solid rgba(243, 198, 146, 0.26);
-    padding: 0.22rem 0.65rem;
-    border-radius: 999px;
+    color: {ACCENT};
+    background: #FFF1F2;
+    border: 1px solid #FECDD3;
+    padding: 0.18rem 0.6rem;
+    border-radius: 6px;
     font-size: 0.68rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
 }}
 .hero h1 {{
-    color: #FFFFFF;
+    color: {CARBON};
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+    font-size: clamp(1.55rem, 2.6vw, 2.15rem);
     font-weight: 800;
-    letter-spacing: -0.025em;
-    margin: 0.55rem 0 0.35rem;
+    letter-spacing: -0.03em;
+    margin: 0.5rem 0 0.25rem;
     line-height: 1.15;
 }}
 .hero p {{
-    color: #D1DFD8;
+    color: {MUTED};
     margin: 0;
-    font-size: 0.93rem;
-    max-width: 680px;
+    font-size: 0.92rem;
 }}
 
-/* Section Headings */
+/* ---------------- Section Titles ---------------- */
 .section-wrap {{
-    margin: 1rem 0 0.65rem;
-    padding-left: 0.7rem;
-    border-left: 3px solid {EMERALD};
+    margin: 1.1rem 0 0.7rem;
 }}
 .section-title {{
-    color: {CHARCOAL};
+    color: {CARBON};
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.12rem;
-    font-weight: 800;
-    letter-spacing: -0.015em;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     margin: 0;
-    line-height: 1.25;
 }}
 .section-sub {{
     color: {MUTED};
@@ -157,129 +183,123 @@ html, body, [class*="css"] {{
     margin: 0.15rem 0 0;
 }}
 
-/* KPI Cards */
+/* ---------------- KPI Cards ---------------- */
 .kpi {{
     background: {SURFACE};
     border: 1px solid {BORDER};
-    border-top: 3px solid {EMERALD};
-    border-radius: 14px;
-    padding: 1.1rem 1.2rem;
-    min-height: 122px;
-    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.035);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    border-top: 3px solid {CARBON};
+    border-radius: 12px;
+    padding: 1.05rem 1.2rem;
+    min-height: 118px;
+    box-shadow: 0 1px 3px rgba(17, 17, 19, 0.03);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
 }}
 .kpi:hover {{
     transform: translateY(-2px);
-    box-shadow: 0 10px 22px rgba(24, 24, 27, 0.065);
+    box-shadow: 0 8px 20px rgba(17, 17, 19, 0.06);
 }}
 .kpi-label {{
     color: {MUTED};
-    font-size: 0.69rem;
+    font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }}
 .kpi-value {{
-    color: {CHARCOAL};
+    color: {CARBON};
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 1.9rem;
     font-weight: 800;
-    letter-spacing: -0.02em;
-    margin-top: 0.35rem;
+    letter-spacing: -0.025em;
+    margin-top: 0.3rem;
     line-height: 1.15;
 }}
 .kpi-foot {{
-    color: #71717A;
+    color: {MUTED};
     font-size: 0.75rem;
-    margin-top: 0.25rem;
+    margin-top: 0.22rem;
 }}
 
-/* Callout Boxes */
+/* ---------------- Callouts ---------------- */
 .insight {{
-    background: #EDF5F1;
-    border: 1px solid #CDE3D8;
-    border-left: 4px solid {EMERALD};
-    color: #163B2C;
+    background: {SURFACE};
+    border: 1px solid {BORDER};
+    border-left: 3.5px solid {ACCENT};
+    color: {INK};
     padding: 0.95rem 1.15rem;
-    border-radius: 11px;
+    border-radius: 10px;
     margin: 0.7rem 0 1.1rem;
     font-size: 0.86rem;
     line-height: 1.5;
+    box-shadow: 0 1px 2px rgba(17, 17, 19, 0.02);
 }}
 .insight b {{
-    color: {EMERALD};
+    color: {ACCENT};
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 0.82rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.07em;
 }}
 .note {{
-    background: #FDF6EE;
-    border: 1px solid #F1DEC8;
-    border-left: 4px solid {COPPER};
-    color: #6B3A1D;
+    background: #FAFAFA;
+    border: 1px solid {BORDER};
+    border-left: 3.5px solid {SLATE};
+    color: #52525B;
     padding: 0.85rem 1.05rem;
-    border-radius: 11px;
+    border-radius: 10px;
     font-size: 0.82rem;
     margin: 0.65rem 0 1rem;
     line-height: 1.48;
 }}
 
-/* Charts, Tables & Expanders */
+/* ---------------- Charts, Tables & Buttons ---------------- */
 div[data-testid="stPlotlyChart"] {{
     background: {SURFACE};
     border: 1px solid {BORDER};
-    border-radius: 14px;
-    padding: 0.55rem 0.55rem 0.25rem;
-    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03);
+    border-radius: 12px;
+    padding: 0.5rem 0.5rem 0.2rem;
+    box-shadow: 0 1px 3px rgba(17, 17, 19, 0.03);
 }}
 div[data-testid="stDataFrame"] {{
     background: {SURFACE};
     border: 1px solid {BORDER};
-    border-radius: 12px;
+    border-radius: 10px;
     overflow: hidden;
-    box-shadow: 0 2px 6px rgba(24, 24, 27, 0.025);
 }}
 div[data-testid="stExpander"] {{
     background: {SURFACE};
     border: 1px solid {BORDER};
-    border-radius: 12px;
+    border-radius: 10px;
 }}
-
-/* Buttons */
 .stDownloadButton > button {{
-    background-color: {EMERALD};
+    background-color: {CARBON};
     color: #FFFFFF;
     border: none;
-    border-radius: 9px;
+    border-radius: 8px;
     padding: 0.45rem 1rem;
     font-weight: 600;
-    font-size: 0.84rem;
-    transition: background-color 0.15s ease;
+    font-size: 0.83rem;
 }}
 .stDownloadButton > button:hover {{
-    background-color: #0B3E26;
+    background-color: {ACCENT};
     color: #FFFFFF;
 }}
 
-/* Findings Card */
 .finding-card {{
     background: {SURFACE};
     border: 1px solid {BORDER};
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 1.15rem 1.35rem;
     margin-bottom: 0.9rem;
-    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03);
 }}
 .finding-card h4 {{
     font-family: 'Plus Jakarta Sans', sans-serif;
-    color: {CHARCOAL};
-    font-size: 1rem;
+    color: {CARBON};
+    font-size: 0.98rem;
     font-weight: 700;
     margin: 0 0 0.45rem;
 }}
 
-/* Footer */
 .footer {{
     border-top: 1px solid {BORDER};
     color: {MUTED};
@@ -344,7 +364,7 @@ def pct(x):
     return f"{x:.2f}%" if pd.notna(x) else "N/A"
 
 
-def kpi(label, value, foot, accent=EMERALD):
+def kpi(label, value, foot, accent=CARBON):
     st.markdown(f"""
     <div class="kpi" style="border-top-color:{accent}">
       <div class="kpi-label">{label}</div>
@@ -374,16 +394,16 @@ def polish(fig, height=390, hovermode="x unified"):
         template="plotly_white",
         height=height,
         font=dict(family="Inter, sans-serif", color=INK, size=12),
-        title_font=dict(family="Plus Jakarta Sans, sans-serif", size=15, color=CHARCOAL),
-        margin=dict(l=20, r=20, t=50, b=30),
+        title_font=dict(family="Plus Jakarta Sans, sans-serif", size=15, color=CARBON),
+        margin=dict(l=20, r=20, t=48, b=28),
         paper_bgcolor=SURFACE,
         plot_bgcolor=SURFACE,
         legend=dict(orientation="h", y=1.06, x=0, title_text=""),
         hovermode=hovermode,
-        hoverlabel=dict(bgcolor=CHARCOAL, font_color="#FFFFFF", bordercolor=CHARCOAL)
+        hoverlabel=dict(bgcolor=CARBON, font_color="#FFFFFF", bordercolor=CARBON)
     )
     fig.update_xaxes(showgrid=False, zeroline=False, linecolor=BORDER, tickfont=dict(color=MUTED))
-    fig.update_yaxes(gridcolor="#EFEFE9", zeroline=False, tickfont=dict(color=MUTED))
+    fig.update_yaxes(gridcolor="#F1F1F3", zeroline=False, tickfont=dict(color=MUTED))
     return fig
 
 
@@ -400,18 +420,25 @@ def csv_download(frame, label, filename):
 with st.sidebar:
     st.markdown("""
     <div class="sidebar-brand">
-      <h3>🏦 BANGLADESH BANKING</h3>
-      <p>Research · Analytics · Risk</p>
+      <div class="brand-title">🏦 BANGLADESH BANKING</div>
+      <div class="brand-sub">Research · Analytics · Risk</div>
     </div>
     """, unsafe_allow_html=True)
     st.divider()
-    page = st.radio("NAVIGATION", [
-        "Executive Overview", "Banking Sector", "Selected Bank Analysis",
-        "Financial Indicators", "Risk Relationships",
-        "Data Quality & Sources", "Research Findings"
-    ])
+
+    st.markdown('<div class="sidebar-section-label">Navigation</div>', unsafe_allow_html=True)
+    page = st.radio(
+        "NAVIGATION",
+        [
+            "Executive Overview", "Banking Sector", "Selected Bank Analysis",
+            "Financial Indicators", "Risk Relationships",
+            "Data Quality & Sources", "Research Findings"
+        ],
+        label_visibility="collapsed"
+    )
     st.divider()
-    st.markdown("**ANALYSIS FILTERS**")
+
+    st.markdown('<div class="sidebar-section-label">Analysis Filters</div>', unsafe_allow_html=True)
     bank_list = sorted(banks["Bank_Name"].dropna().unique().tolist())
     chosen_banks = st.multiselect("Selected banks", bank_list, default=bank_list)
     years = sorted(banks["Year"].dropna().astype(int).unique().tolist())
@@ -421,8 +448,8 @@ with st.sidebar:
         year_range = (0, 9999)
     st.caption("Filters apply to selected-bank analysis.")
     st.divider()
-    st.markdown("**Study coverage**")
-    st.markdown("- Sector: 2015–2025\n- Selected banks: 2019–2024")
+    st.markdown('<div class="sidebar-section-label">Study Coverage</div>', unsafe_allow_html=True)
+    st.caption("• Sector: 2015–2025\n• Selected banks: 2019–2024")
 
 filtered = banks[
     banks["Bank_Name"].isin(chosen_banks) &
@@ -449,10 +476,10 @@ if page == "Executive Overview":
     avg_roe = num(filtered, "ROE_pct_Calculated").mean()
 
     cols = st.columns(4)
-    with cols[0]: kpi("LATEST SECTOR NPL", pct(latest_npl), f"Year {int(latest['Year'])}" if latest is not None else "Unavailable", EMERALD)
-    with cols[1]: kpi("SELECTED BANKS", str(filtered["Bank_Name"].nunique()), "Banks in current filter", TEAL)
-    with cols[2]: kpi("AVERAGE BANK NPL", pct(avg_npl), "Selected bank-year observations", COPPER)
-    with cols[3]: kpi("AVERAGE BANK ROA", pct(avg_roa), "Calculated ROA", OCHRE)
+    with cols[0]: kpi("LATEST SECTOR NPL", pct(latest_npl), f"Year {int(latest['Year'])}" if latest is not None else "Unavailable", ACCENT)
+    with cols[1]: kpi("SELECTED BANKS", str(filtered["Bank_Name"].nunique()), "Banks in current filter", CARBON)
+    with cols[2]: kpi("AVERAGE BANK NPL", pct(avg_npl), "Selected bank-year observations", BRONZE)
+    with cols[3]: kpi("AVERAGE BANK ROA", pct(avg_roa), "Calculated ROA", SLATE)
 
     st.write("")
     left, right = st.columns([1.45, 1])
@@ -464,9 +491,9 @@ if page == "Executive Overview":
                 markers=True, labels={"Gross_NPL_Ratio_pct_Calculated": "NPL ratio (%)"}
             )
             fig.update_traces(
-                line=dict(color=EMERALD, width=2.8),
-                fillcolor="rgba(15, 81, 50, 0.11)",
-                marker=dict(size=8, color=COPPER, line=dict(width=1.5, color="#FFFFFF"))
+                line=dict(color=CARBON, width=2.8),
+                fillcolor="rgba(24, 24, 27, 0.08)",
+                marker=dict(size=8, color=ACCENT, line=dict(width=1.5, color="#FFFFFF"))
             )
             st.plotly_chart(polish(fig), use_container_width=True)
         else:
@@ -479,7 +506,7 @@ if page == "Executive Overview":
                 avg, x="Gross_NPL_Ratio_pct_Calculated", y="Bank_Name", orientation="h",
                 text="Gross_NPL_Ratio_pct_Calculated",
                 color="Gross_NPL_Ratio_pct_Calculated",
-                color_continuous_scale=["#D1EAE0", TEAL, EMERALD, "#0B3522"],
+                color_continuous_scale=["#E4E4E7", "#71717A", "#27272A", ACCENT],
                 labels={"Gross_NPL_Ratio_pct_Calculated": "NPL ratio (%)", "Bank_Name": ""}
             )
             fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
@@ -519,8 +546,8 @@ elif page == "Banking Sector":
             labels={"Gross_NPL_Ratio_pct_Calculated": "NPL ratio (%)"}
         )
         fig.update_traces(
-            line=dict(color=EMERALD, width=3),
-            marker=dict(size=9, color=COPPER, line=dict(width=1.5, color="#FFFFFF")),
+            line=dict(color=CARBON, width=3),
+            marker=dict(size=9, color=ACCENT, line=dict(width=1.5, color="#FFFFFF")),
             texttemplate="%{text:.2f}%",
             textposition="top center"
         )
@@ -576,7 +603,7 @@ elif page == "Selected Bank Analysis":
                 avg, x="Gross_NPL_Ratio_pct_Calculated", y="Bank_Name", orientation="h",
                 text="Gross_NPL_Ratio_pct_Calculated",
                 color="Gross_NPL_Ratio_pct_Calculated",
-                color_continuous_scale=["#D1EAE0", TEAL, EMERALD, "#0B3522"],
+                color_continuous_scale=["#E4E4E7", "#71717A", "#27272A", ACCENT],
                 labels={"Gross_NPL_Ratio_pct_Calculated": "NPL ratio (%)", "Bank_Name": ""}
             )
             fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
@@ -631,7 +658,7 @@ elif page == "Financial Indicators":
                 fig = px.bar(
                     avg.sort_values(col), x=col, y="Bank_Name", orientation="h",
                     text=col, color=col,
-                    color_continuous_scale=["#F5DEC9", COPPER, "#8A3B12"],
+                    color_continuous_scale=["#E4E4E7", "#71717A", CARBON],
                     labels={col: f"{choice} (%)", "Bank_Name": ""}
                 )
                 fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
@@ -670,7 +697,7 @@ elif page == "Risk Relationships":
         section("Dynamic correlation matrix", "Recalculated from the currently selected banks and years.")
         fig = px.imshow(
             corr, text_auto=".2f", zmin=-1, zmax=1,
-            color_continuous_scale=["#B84A27", "#FAF9F6", "#0F5132"],
+            color_continuous_scale=[ACCENT, "#FAFAFA", CARBON],
             aspect="auto"
         )
         st.plotly_chart(polish(fig, 420, hovermode="closest"), use_container_width=True)
@@ -712,9 +739,9 @@ elif page == "Data Quality & Sources":
     completeness = (100 * (total_cells - missing) / total_cells) if total_cells else np.nan
 
     c1, c2, c3 = st.columns(3)
-    with c1: kpi("TOTAL RECORDS", f"{sum(len(df) for df in frames.values()):,}", "Across four worksheets", EMERALD)
-    with c2: kpi("CELL COMPLETENESS", pct(completeness), "Non-missing cells / all cells", TEAL)
-    with c3: kpi("MISSING CELLS", f"{missing:,}", "Not replaced with zero", COPPER)
+    with c1: kpi("TOTAL RECORDS", f"{sum(len(df) for df in frames.values()):,}", "Across four worksheets", CARBON)
+    with c2: kpi("CELL COMPLETENESS", pct(completeness), "Non-missing cells / all cells", SLATE)
+    with c3: kpi("MISSING CELLS", f"{missing:,}", "Not replaced with zero", ACCENT)
 
     st.write("")
     section("Dataset structure")
