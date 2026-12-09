@@ -11,25 +11,27 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --------------------------- Executive Monochrome & Burgundy Theme ---------------------------
-CARBON   = "#111113"     # Primary dark / active states / headings
+# --------------------------- Editorial Charcoal & Burgundy Theme ---------------------------
+CARBON   = "#111113"     # Primary dark / headings / active nav
 INK      = "#27272A"     # Body text
-MUTED    = "#71717A"     # Secondary / caption text
-ACCENT   = "#9F1239"     # Refined deep burgundy (primary accent)
+MUTED    = "#71717A"     # Secondary / captions
+ACCENT   = "#9F1239"     # Deep burgundy (primary highlight)
 SLATE    = "#3F3F46"     # Secondary neutral dark
-BRONZE   = "#B45309"     # Subtle warm highlight
-BG       = "#F7F7F8"     # Crisp light gray canvas
-SURFACE  = "#FFFFFF"     # Pure white cards
-BORDER   = "#E4E4E7"     # Clean hairline border
+BRONZE   = "#B45309"     # Warm highlight
+BG       = "#F5F5F7"     # Subtle cool-neutral canvas
+SURFACE  = "#FFFFFF"     # Elevated white cards
+BORDER   = "#E4E4E7"     # Clean 1px hairline border
 
 SERIES_COLORS = [
     "#18181B",  # Carbon
     "#9F1239",  # Deep Burgundy
     "#52525B",  # Graphite
     "#B45309",  # Warm Bronze
-    "#7C3AED",  # Muted Violet
+    "#6D28D9",  # Muted Plum
     "#A1A1AA",  # Cool Silver
 ]
+
+PLOT_CONFIG = {"displayModeBar": False, "responsive": True}
 
 st.markdown(f"""
 <style>
@@ -45,220 +47,274 @@ html, body, [class*="css"] {{
     color: {INK};
 }}
 
-/* ---------------- Sidebar Redesign ---------------- */
+/* Tighten main page top/side spacing */
+.block-container {{
+    padding-top: 1.4rem !important;
+    padding-bottom: 2rem !important;
+    max-width: 1380px;
+}}
+
+/* Hide Streamlit header anchor links next to headings */
+[data-testid="stHeaderActionElements"], a.header-anchor {{
+    display: none !important;
+}}
+
+/* ---------------- Sidebar ---------------- */
 [data-testid="stSidebar"] {{
     background-color: {SURFACE};
     border-right: 1px solid {BORDER};
 }}
 [data-testid="stSidebar"] > div:first-child {{
-    padding-top: 1.2rem;
+    padding-top: 1rem;
 }}
 .sidebar-brand {{
-    padding: 0.2rem 0.2rem 0.6rem;
+    padding: 0 0.1rem 0.65rem;
+    border-bottom: 1px solid {BORDER};
+    margin-bottom: 0.75rem;
 }}
 .sidebar-brand .brand-title {{
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-weight: 800;
-    font-size: 1.02rem;
+    font-size: 0.98rem;
     color: {CARBON};
     letter-spacing: -0.02em;
-    margin: 0;
 }}
 .sidebar-brand .brand-sub {{
-    font-size: 0.67rem;
-    font-weight: 600;
+    font-size: 0.64rem;
+    font-weight: 700;
     letter-spacing: 0.12em;
     color: {MUTED};
     text-transform: uppercase;
     margin-top: 0.2rem;
 }}
-.sidebar-section-label {{
-    font-size: 0.68rem;
+.nav-label {{
+    font-size: 0.65rem;
     font-weight: 700;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.1em;
     color: {MUTED};
     text-transform: uppercase;
-    margin: 0.8rem 0 0.45rem 0.15rem;
+    margin: 0.6rem 0 0.45rem 0.15rem;
 }}
 
-/* Hide default Streamlit radio circles & turn into clean SaaS nav buttons */
-[data-testid="stSidebar"] div[role="radiogroup"] {{
-    gap: 0.22rem;
+/* Full-width flat sidebar nav buttons */
+[data-testid="stSidebar"] .stButton {{
+    margin-bottom: 0.2rem;
 }}
-[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {{
-    display: none !important;
-}}
-[data-testid="stSidebar"] div[role="radiogroup"] label {{
+[data-testid="stSidebar"] .stButton > button {{
     width: 100%;
-    background: transparent;
-    border-radius: 8px;
-    padding: 0.52rem 0.85rem !important;
-    margin: 0 !important;
-    border: 1px solid transparent;
-    transition: all 0.15s ease;
-    cursor: pointer;
-}}
-[data-testid="stSidebar"] div[role="radiogroup"] label p {{
-    font-size: 0.86rem !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    border-radius: 8px !important;
+    padding: 0.48rem 0.8rem !important;
+    font-size: 0.84rem !important;
     font-weight: 500 !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+}}
+[data-testid="stSidebar"] .stButton > button[kind="secondary"] {{
+    background: transparent !important;
     color: {SLATE} !important;
-    margin: 0 !important;
 }}
-[data-testid="stSidebar"] div[role="radiogroup"] label:hover {{
-    background: #F4F4F5;
+[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {{
+    background: #F4F4F5 !important;
+    color: {CARBON} !important;
 }}
-[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {{
+[data-testid="stSidebar"] .stButton > button[kind="primary"] {{
     background: {CARBON} !important;
-    border-color: {CARBON} !important;
-    box-shadow: 0 2px 6px rgba(17, 17, 19, 0.14);
-}}
-[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {{
     color: #FFFFFF !important;
     font-weight: 600 !important;
 }}
 
-/* Override default red/pink multiselect tags in sidebar */
+/* Clean sidebar multiselect tags (no default red) */
 [data-testid="stSidebar"] span[data-baseweb="tag"] {{
     background-color: #27272A !important;
     color: #FFFFFF !important;
     border-radius: 6px !important;
-    font-size: 0.76rem !important;
+    font-size: 0.74rem !important;
 }}
 [data-testid="stSidebar"] span[data-baseweb="tag"] svg {{
     fill: #D4D4D8 !important;
 }}
 
-/* ---------------- Clean Editorial Header ---------------- */
+/* Sidebar coverage box */
+.coverage-box {{
+    background: #FAFAFA;
+    border: 1px solid {BORDER};
+    border-radius: 9px;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.75rem;
+    color: {MUTED};
+    line-height: 1.55;
+    margin-top: 0.5rem;
+}}
+.coverage-box strong {{
+    color: {CARBON};
+}}
+
+/* ---------------- Compact Executive Header ---------------- */
 .hero {{
     background: {SURFACE};
     border: 1px solid {BORDER};
-    border-left: 4px solid {CARBON};
-    border-radius: 14px;
-    padding: 1.5rem 1.8rem;
-    margin: 0.15rem 0 1.4rem;
-    box-shadow: 0 1px 3px rgba(17, 17, 19, 0.04);
+    border-radius: 12px;
+    padding: 1.15rem 1.5rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: 0 1px 2px rgba(17, 17, 19, 0.03);
 }}
-.hero .kicker {{
+.hero-left .kicker {{
     display: inline-block;
     color: {ACCENT};
     background: #FFF1F2;
     border: 1px solid #FECDD3;
-    padding: 0.18rem 0.6rem;
-    border-radius: 6px;
-    font-size: 0.68rem;
+    padding: 0.14rem 0.55rem;
+    border-radius: 5px;
+    font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
 }}
-.hero h1 {{
+.hero-left h1 {{
     color: {CARBON};
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
     font-weight: 800;
-    letter-spacing: -0.03em;
-    margin: 0.5rem 0 0.25rem;
-    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin: 0.35rem 0 0.15rem;
+    line-height: 1.2;
 }}
-.hero p {{
+.hero-left p {{
     color: {MUTED};
     margin: 0;
-    font-size: 0.92rem;
+    font-size: 0.86rem;
+}}
+.hero-meta {{
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}}
+.meta-chip {{
+    background: #FAFAFA;
+    border: 1px solid {BORDER};
+    border-radius: 8px;
+    padding: 0.45rem 0.75rem;
+    min-width: 105px;
+}}
+.meta-chip .m-label {{
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: {MUTED};
+}}
+.meta-chip .m-val {{
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: {CARBON};
+    margin-top: 0.1rem;
 }}
 
 /* ---------------- Section Titles ---------------- */
 .section-wrap {{
-    margin: 1.1rem 0 0.7rem;
+    margin: 0.9rem 0 0.55rem;
 }}
 .section-title {{
     color: {CARBON};
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.1rem;
+    font-size: 1.04rem;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     margin: 0;
 }}
 .section-sub {{
     color: {MUTED};
-    font-size: 0.82rem;
-    margin: 0.15rem 0 0;
+    font-size: 0.8rem;
+    margin: 0.12rem 0 0;
 }}
 
 /* ---------------- KPI Cards ---------------- */
 .kpi {{
     background: {SURFACE};
     border: 1px solid {BORDER};
-    border-top: 3px solid {CARBON};
-    border-radius: 12px;
-    padding: 1.05rem 1.2rem;
-    min-height: 118px;
-    box-shadow: 0 1px 3px rgba(17, 17, 19, 0.03);
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    border-radius: 11px;
+    padding: 1rem 1.15rem;
+    min-height: 108px;
+    box-shadow: 0 1px 2px rgba(17, 17, 19, 0.03);
 }}
-.kpi:hover {{
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(17, 17, 19, 0.06);
+.kpi-top {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }}
 .kpi-label {{
     color: {MUTED};
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }}
+.kpi-dot {{
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    display: inline-block;
+}}
 .kpi-value {{
     color: {CARBON};
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.9rem;
+    font-size: 1.8rem;
     font-weight: 800;
     letter-spacing: -0.025em;
-    margin-top: 0.3rem;
+    margin-top: 0.35rem;
     line-height: 1.15;
 }}
 .kpi-foot {{
     color: {MUTED};
-    font-size: 0.75rem;
-    margin-top: 0.22rem;
+    font-size: 0.74rem;
+    margin-top: 0.2rem;
 }}
 
 /* ---------------- Callouts ---------------- */
 .insight {{
     background: {SURFACE};
     border: 1px solid {BORDER};
-    border-left: 3.5px solid {ACCENT};
+    border-left: 3px solid {ACCENT};
     color: {INK};
-    padding: 0.95rem 1.15rem;
-    border-radius: 10px;
-    margin: 0.7rem 0 1.1rem;
-    font-size: 0.86rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: 9px;
+    margin: 0.65rem 0 1rem;
+    font-size: 0.85rem;
     line-height: 1.5;
-    box-shadow: 0 1px 2px rgba(17, 17, 19, 0.02);
 }}
 .insight b {{
     color: {ACCENT};
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 0.76rem;
+    font-size: 0.73rem;
     text-transform: uppercase;
     letter-spacing: 0.07em;
 }}
 .note {{
     background: #FAFAFA;
     border: 1px solid {BORDER};
-    border-left: 3.5px solid {SLATE};
+    border-left: 3px solid {SLATE};
     color: #52525B;
-    padding: 0.85rem 1.05rem;
-    border-radius: 10px;
-    font-size: 0.82rem;
-    margin: 0.65rem 0 1rem;
-    line-height: 1.48;
+    padding: 0.8rem 1rem;
+    border-radius: 9px;
+    font-size: 0.81rem;
+    margin: 0.6rem 0 0.95rem;
+    line-height: 1.45;
 }}
 
 /* ---------------- Charts, Tables & Buttons ---------------- */
 div[data-testid="stPlotlyChart"] {{
     background: {SURFACE};
     border: 1px solid {BORDER};
-    border-radius: 12px;
-    padding: 0.5rem 0.5rem 0.2rem;
-    box-shadow: 0 1px 3px rgba(17, 17, 19, 0.03);
+    border-radius: 11px;
+    padding: 0.4rem 0.45rem 0.15rem;
+    box-shadow: 0 1px 2px rgba(17, 17, 19, 0.025);
 }}
 div[data-testid="stDataFrame"] {{
     background: {SURFACE};
@@ -276,9 +332,9 @@ div[data-testid="stExpander"] {{
     color: #FFFFFF;
     border: none;
     border-radius: 8px;
-    padding: 0.45rem 1rem;
+    padding: 0.42rem 0.95rem;
     font-weight: 600;
-    font-size: 0.83rem;
+    font-size: 0.82rem;
 }}
 .stDownloadButton > button:hover {{
     background-color: {ACCENT};
@@ -288,32 +344,32 @@ div[data-testid="stExpander"] {{
 .finding-card {{
     background: {SURFACE};
     border: 1px solid {BORDER};
-    border-radius: 12px;
-    padding: 1.15rem 1.35rem;
-    margin-bottom: 0.9rem;
+    border-radius: 11px;
+    padding: 1.05rem 1.25rem;
+    margin-bottom: 0.85rem;
 }}
 .finding-card h4 {{
     font-family: 'Plus Jakarta Sans', sans-serif;
     color: {CARBON};
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     font-weight: 700;
-    margin: 0 0 0.45rem;
+    margin: 0 0 0.4rem;
 }}
 
 .footer {{
     border-top: 1px solid {BORDER};
     color: {MUTED};
     text-align: center;
-    padding: 1.4rem 0 0.6rem;
-    font-size: 0.76rem;
-    margin-top: 2.2rem;
+    padding: 1.2rem 0 0.4rem;
+    font-size: 0.74rem;
+    margin-top: 2rem;
 }}
 #MainMenu, footer {{visibility: hidden;}}
 </style>
 """, unsafe_allow_html=True)
 
 
-# --------------------------- Data layer (OOP) ---------------------------
+# --------------------------- Data Layer (Cached & Pre-cleaned for Speed) ---------------------------
 class ResearchData:
     """Loads and prepares the workbook used by the research dashboard."""
     def __init__(self, path):
@@ -326,9 +382,18 @@ class ResearchData:
             "banks": pd.read_excel(self.path, sheet_name="Selected_Banks"),
             "sources": pd.read_excel(self.path, sheet_name="Source_Log")
         }
+        numeric_cols = [
+            "Year",
+            "Gross_NPL_Ratio_pct_Calculated",
+            "Gross_NPL_Ratio_pct_Reported",
+            "ROA_pct_Calculated",
+            "ROE_pct_Calculated",
+            "Provision_Coverage_pct_Calculated",
+        ]
         for frame in data.values():
-            if "Year" in frame.columns:
-                frame["Year"] = pd.to_numeric(frame["Year"], errors="coerce")
+            for col in numeric_cols:
+                if col in frame.columns:
+                    frame[col] = pd.to_numeric(frame[col], errors="coerce")
         if "Bank_Name" in data["banks"]:
             data["banks"]["Bank_Name"] = data["banks"]["Bank_Name"].astype("string").str.strip()
         return data
@@ -342,10 +407,10 @@ def load_data(path):
 FILE = "Bangladesh_Loan_Default_Risk_Data_Collected.xlsx"
 try:
     DATA = load_data(FILE)
-    sector = DATA["sector"].copy()
-    bank_type = DATA["bank_type"].copy()
-    banks = DATA["banks"].copy()
-    sources = DATA["sources"].copy()
+    sector = DATA["sector"]
+    bank_type = DATA["bank_type"]
+    banks = DATA["banks"]
+    sources = DATA["sources"]
 except Exception as exc:
     st.error("Unable to load the Excel workbook.")
     st.exception(exc)
@@ -366,8 +431,11 @@ def pct(x):
 
 def kpi(label, value, foot, accent=CARBON):
     st.markdown(f"""
-    <div class="kpi" style="border-top-color:{accent}">
-      <div class="kpi-label">{label}</div>
+    <div class="kpi">
+      <div class="kpi-top">
+        <span class="kpi-label">{label}</span>
+        <span class="kpi-dot" style="background:{accent};"></span>
+      </div>
       <div class="kpi-value">{value}</div>
       <div class="kpi-foot">{foot}</div>
     </div>""", unsafe_allow_html=True)
@@ -389,16 +457,16 @@ def note(text):
     st.markdown(f'<div class="note">{text}</div>', unsafe_allow_html=True)
 
 
-def polish(fig, height=390, hovermode="x unified"):
+def polish(fig, height=370, hovermode="x unified"):
     fig.update_layout(
         template="plotly_white",
         height=height,
         font=dict(family="Inter, sans-serif", color=INK, size=12),
-        title_font=dict(family="Plus Jakarta Sans, sans-serif", size=15, color=CARBON),
-        margin=dict(l=20, r=20, t=48, b=28),
+        title_font=dict(family="Plus Jakarta Sans, sans-serif", size=14, color=CARBON),
+        margin=dict(l=16, r=28, t=38, b=24),
         paper_bgcolor=SURFACE,
         plot_bgcolor=SURFACE,
-        legend=dict(orientation="h", y=1.06, x=0, title_text=""),
+        legend=dict(orientation="h", y=1.08, x=0, title_text=""),
         hovermode=hovermode,
         hoverlabel=dict(bgcolor=CARBON, font_color="#FFFFFF", bordercolor=CARBON)
     )
@@ -416,7 +484,20 @@ def csv_download(frame, label, filename):
     )
 
 
-# --------------------------- Sidebar ---------------------------
+# --------------------------- Navigation State & Sidebar ---------------------------
+PAGES = [
+    "Executive Overview",
+    "Banking Sector",
+    "Selected Bank Analysis",
+    "Financial Indicators",
+    "Risk Relationships",
+    "Data Quality & Sources",
+    "Research Findings",
+]
+
+if "page" not in st.session_state:
+    st.session_state["page"] = PAGES[0]
+
 with st.sidebar:
     st.markdown("""
     <div class="sidebar-brand">
@@ -424,21 +505,15 @@ with st.sidebar:
       <div class="brand-sub">Research · Analytics · Risk</div>
     </div>
     """, unsafe_allow_html=True)
-    st.divider()
 
-    st.markdown('<div class="sidebar-section-label">Navigation</div>', unsafe_allow_html=True)
-    page = st.radio(
-        "NAVIGATION",
-        [
-            "Executive Overview", "Banking Sector", "Selected Bank Analysis",
-            "Financial Indicators", "Risk Relationships",
-            "Data Quality & Sources", "Research Findings"
-        ],
-        label_visibility="collapsed"
-    )
-    st.divider()
+    st.markdown('<div class="nav-label">Navigation</div>', unsafe_allow_html=True)
+    for item in PAGES:
+        btn_type = "primary" if st.session_state["page"] == item else "secondary"
+        if st.button(item, key=f"nav_{item}", type=btn_type, use_container_width=True):
+            st.session_state["page"] = item
+            st.rerun()
 
-    st.markdown('<div class="sidebar-section-label">Analysis Filters</div>', unsafe_allow_html=True)
+    st.markdown('<div class="nav-label" style="margin-top:1.1rem;">Analysis Filters</div>', unsafe_allow_html=True)
     bank_list = sorted(banks["Bank_Name"].dropna().unique().tolist())
     chosen_banks = st.multiselect("Selected banks", bank_list, default=bank_list)
     years = sorted(banks["Year"].dropna().astype(int).unique().tolist())
@@ -447,20 +522,44 @@ with st.sidebar:
     else:
         year_range = (0, 9999)
     st.caption("Filters apply to selected-bank analysis.")
-    st.divider()
-    st.markdown('<div class="sidebar-section-label">Study Coverage</div>', unsafe_allow_html=True)
-    st.caption("• Sector: 2015–2025\n• Selected banks: 2019–2024")
+
+    st.markdown("""
+    <div class="coverage-box">
+      <strong>Study coverage</strong><br>
+      Sector: 2015–2025<br>
+      Selected banks: 2019–2024
+    </div>
+    """, unsafe_allow_html=True)
+
+page = st.session_state["page"]
 
 filtered = banks[
     banks["Bank_Name"].isin(chosen_banks) &
     banks["Year"].between(year_range[0], year_range[1])
-].copy()
+]
 
-st.markdown("""
+# --------------------------- Compact Executive Header ---------------------------
+st.markdown(f"""
 <div class="hero">
-  <div class="kicker">Bangladesh Banking Research</div>
-  <h1>Loan Default Risk Analysis</h1>
-  <p>Banking-sector trends, comparative performance and financial risk indicators.</p>
+  <div class="hero-left">
+    <div class="kicker">Bangladesh Banking Research</div>
+    <h1>Loan Default Risk Analysis</h1>
+    <p>Banking-sector trends, comparative performance and financial risk indicators.</p>
+  </div>
+  <div class="hero-meta">
+    <div class="meta-chip">
+      <div class="m-label">Active View</div>
+      <div class="m-val">{page}</div>
+    </div>
+    <div class="meta-chip">
+      <div class="m-label">Banks</div>
+      <div class="m-val">{len(chosen_banks)} / {len(bank_list)}</div>
+    </div>
+    <div class="meta-chip">
+      <div class="m-label">Period</div>
+      <div class="m-val">{year_range[0]}–{year_range[1]}</div>
+    </div>
+  </div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -482,7 +581,7 @@ if page == "Executive Overview":
     with cols[3]: kpi("AVERAGE BANK ROA", pct(avg_roa), "Calculated ROA", SLATE)
 
     st.write("")
-    left, right = st.columns([1.45, 1])
+    left, right = st.columns([1.4, 1])
     with left:
         section("Sector NPL trajectory", "Calculated sector ratio where total-loan data is available.")
         if not sector_valid.empty:
@@ -491,27 +590,30 @@ if page == "Executive Overview":
                 markers=True, labels={"Gross_NPL_Ratio_pct_Calculated": "NPL ratio (%)"}
             )
             fig.update_traces(
-                line=dict(color=CARBON, width=2.8),
-                fillcolor="rgba(24, 24, 27, 0.08)",
-                marker=dict(size=8, color=ACCENT, line=dict(width=1.5, color="#FFFFFF"))
+                line=dict(color=CARBON, width=2.6),
+                fillcolor="rgba(24, 24, 27, 0.07)",
+                marker=dict(size=7, color=ACCENT, line=dict(width=1.5, color="#FFFFFF"))
             )
-            st.plotly_chart(polish(fig), use_container_width=True)
+            st.plotly_chart(polish(fig), use_container_width=True, config=PLOT_CONFIG)
         else:
             st.warning("No calculated sector NPL observations.")
     with right:
         section("Average NPL by bank", "Current filter.")
         if not filtered.empty:
             avg = filtered.groupby("Bank_Name", as_index=False)["Gross_NPL_Ratio_pct_Calculated"].mean().sort_values("Gross_NPL_Ratio_pct_Calculated")
+            max_val = avg["Gross_NPL_Ratio_pct_Calculated"].max()
             fig = px.bar(
                 avg, x="Gross_NPL_Ratio_pct_Calculated", y="Bank_Name", orientation="h",
                 text="Gross_NPL_Ratio_pct_Calculated",
                 color="Gross_NPL_Ratio_pct_Calculated",
-                color_continuous_scale=["#E4E4E7", "#71717A", "#27272A", ACCENT],
+                color_continuous_scale=["#D4D4D8", "#71717A", "#27272A", ACCENT],
                 labels={"Gross_NPL_Ratio_pct_Calculated": "NPL ratio (%)", "Bank_Name": ""}
             )
-            fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
+            fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside", cliponaxis=False)
             fig.update_layout(coloraxis_showscale=False)
-            st.plotly_chart(polish(fig, hovermode="y unified"), use_container_width=True)
+            if pd.notna(max_val) and max_val > 0:
+                fig.update_xaxes(range=[0, max_val * 1.22])
+            st.plotly_chart(polish(fig, hovermode="y unified"), use_container_width=True, config=PLOT_CONFIG)
         else:
             st.info("Select at least one bank.")
 
@@ -546,12 +648,13 @@ elif page == "Banking Sector":
             labels={"Gross_NPL_Ratio_pct_Calculated": "NPL ratio (%)"}
         )
         fig.update_traces(
-            line=dict(color=CARBON, width=3),
-            marker=dict(size=9, color=ACCENT, line=dict(width=1.5, color="#FFFFFF")),
+            line=dict(color=CARBON, width=2.8),
+            marker=dict(size=8, color=ACCENT, line=dict(width=1.5, color="#FFFFFF")),
             texttemplate="%{text:.2f}%",
-            textposition="top center"
+            textposition="top center",
+            cliponaxis=False
         )
-        st.plotly_chart(polish(fig, 430), use_container_width=True)
+        st.plotly_chart(polish(fig, 410), use_container_width=True, config=PLOT_CONFIG)
         if len(sector_valid) > 1:
             a, b = sector_valid.iloc[0], sector_valid.iloc[-1]
             insight(f"The available calculated sector NPL ratio moved from {a['Gross_NPL_Ratio_pct_Calculated']:.2f}% in {int(a['Year'])} to {b['Gross_NPL_Ratio_pct_Calculated']:.2f}% in {int(b['Year'])}.")
@@ -562,15 +665,18 @@ elif page == "Banking Sector":
         type_avg = bank_type.groupby("Bank_Type_As_Reported", dropna=False)["Gross_NPL_Ratio_pct_Reported"].mean().reset_index()
         type_avg = type_avg.dropna(subset=["Gross_NPL_Ratio_pct_Reported"])
         if not type_avg.empty:
+            max_val = type_avg["Gross_NPL_Ratio_pct_Reported"].max()
             fig = px.bar(
                 type_avg, x="Bank_Type_As_Reported", y="Gross_NPL_Ratio_pct_Reported",
                 color="Bank_Type_As_Reported", text="Gross_NPL_Ratio_pct_Reported",
                 color_discrete_sequence=SERIES_COLORS,
                 labels={"Gross_NPL_Ratio_pct_Reported": "Average reported NPL (%)", "Bank_Type_As_Reported": "Bank Type"}
             )
-            fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
+            fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside", cliponaxis=False)
             fig.update_layout(showlegend=False)
-            st.plotly_chart(polish(fig, 380, hovermode="closest"), use_container_width=True)
+            if pd.notna(max_val) and max_val > 0:
+                fig.update_yaxes(range=[0, max_val * 1.18])
+            st.plotly_chart(polish(fig, 370, hovermode="closest"), use_container_width=True, config=PLOT_CONFIG)
     note("Bank-type total-loan data is unavailable. The chart therefore uses reported ratios, not recalculated ratios.")
 
     with st.expander("View sector annual data"):
@@ -592,23 +698,26 @@ elif page == "Selected Bank Analysis":
             color_discrete_sequence=SERIES_COLORS,
             labels={"Gross_NPL_Ratio_pct_Calculated": "NPL ratio (%)"}
         )
-        fig.update_traces(line=dict(width=2.6), marker=dict(size=7))
-        st.plotly_chart(polish(fig, 420), use_container_width=True)
+        fig.update_traces(line=dict(width=2.5), marker=dict(size=7))
+        st.plotly_chart(polish(fig, 400), use_container_width=True, config=PLOT_CONFIG)
 
         left, right = st.columns(2)
         with left:
             section("Average NPL comparison")
             avg = filtered.groupby("Bank_Name", as_index=False)["Gross_NPL_Ratio_pct_Calculated"].mean().sort_values("Gross_NPL_Ratio_pct_Calculated")
+            max_val = avg["Gross_NPL_Ratio_pct_Calculated"].max()
             fig = px.bar(
                 avg, x="Gross_NPL_Ratio_pct_Calculated", y="Bank_Name", orientation="h",
                 text="Gross_NPL_Ratio_pct_Calculated",
                 color="Gross_NPL_Ratio_pct_Calculated",
-                color_continuous_scale=["#E4E4E7", "#71717A", "#27272A", ACCENT],
+                color_continuous_scale=["#D4D4D8", "#71717A", "#27272A", ACCENT],
                 labels={"Gross_NPL_Ratio_pct_Calculated": "NPL ratio (%)", "Bank_Name": ""}
             )
-            fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
+            fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside", cliponaxis=False)
             fig.update_layout(coloraxis_showscale=False)
-            st.plotly_chart(polish(fig, 360, hovermode="y unified"), use_container_width=True)
+            if pd.notna(max_val) and max_val > 0:
+                fig.update_xaxes(range=[0, max_val * 1.22])
+            st.plotly_chart(polish(fig, 350, hovermode="y unified"), use_container_width=True, config=PLOT_CONFIG)
         with right:
             section("NPL distribution")
             fig = px.box(
@@ -617,7 +726,7 @@ elif page == "Selected Bank Analysis":
                 labels={"Gross_NPL_Ratio_pct_Calculated": "NPL ratio (%)", "Bank_Name": ""}
             )
             fig.update_layout(showlegend=False)
-            st.plotly_chart(polish(fig, 360, hovermode="closest"), use_container_width=True)
+            st.plotly_chart(polish(fig, 350, hovermode="closest"), use_container_width=True, config=PLOT_CONFIG)
 
         section("Comparative descriptive statistics")
         stats = filtered.groupby("Bank_Name").agg(
@@ -645,9 +754,7 @@ elif page == "Financial Indicators":
         }
         choice = st.selectbox("Choose an indicator", list(indicator_map))
         col = indicator_map[choice]
-        plot_data = filtered.copy()
-        plot_data[col] = num(plot_data, col)
-        plot_data = plot_data.dropna(subset=[col])
+        plot_data = filtered.dropna(subset=[col])
         if plot_data.empty:
             st.info("No non-missing values for this indicator in the selected period.")
         else:
@@ -655,15 +762,19 @@ elif page == "Financial Indicators":
             left, right = st.columns([1, 1.35])
             with left:
                 section(f"{choice}: bank comparison")
+                avg_sorted = avg.sort_values(col)
+                max_val = avg_sorted[col].max()
                 fig = px.bar(
-                    avg.sort_values(col), x=col, y="Bank_Name", orientation="h",
+                    avg_sorted, x=col, y="Bank_Name", orientation="h",
                     text=col, color=col,
-                    color_continuous_scale=["#E4E4E7", "#71717A", CARBON],
+                    color_continuous_scale=["#D4D4D8", "#71717A", CARBON],
                     labels={col: f"{choice} (%)", "Bank_Name": ""}
                 )
-                fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
+                fig.update_traces(texttemplate="%{text:.2f}%", textposition="outside", cliponaxis=False)
                 fig.update_layout(coloraxis_showscale=False)
-                st.plotly_chart(polish(fig, 390, hovermode="y unified"), use_container_width=True)
+                if pd.notna(max_val) and max_val > 0:
+                    fig.update_xaxes(range=[0, max_val * 1.22])
+                st.plotly_chart(polish(fig, 375, hovermode="y unified"), use_container_width=True, config=PLOT_CONFIG)
             with right:
                 section(f"{choice}: yearly trend")
                 fig = px.line(
@@ -672,8 +783,8 @@ elif page == "Financial Indicators":
                     color_discrete_sequence=SERIES_COLORS,
                     labels={col: f"{choice} (%)"}
                 )
-                fig.update_traces(line=dict(width=2.6), marker=dict(size=7))
-                st.plotly_chart(polish(fig, 390), use_container_width=True)
+                fig.update_traces(line=dict(width=2.5), marker=dict(size=7))
+                st.plotly_chart(polish(fig, 375), use_container_width=True, config=PLOT_CONFIG)
 
             st.dataframe(avg.round(2), use_container_width=True, hide_index=True)
     note("ROA and ROE use calculated values for consistent comparison. Provision Coverage is a project-calculated indicator, not automatically a regulatory adequacy ratio.")
@@ -692,7 +803,7 @@ elif page == "Risk Relationships":
             "ROE_pct_Calculated": "ROE",
             "Provision_Coverage_pct_Calculated": "Provision Coverage"
         }
-        corr = filtered[cols].apply(pd.to_numeric, errors="coerce").rename(columns=labels).corr()
+        corr = filtered[cols].rename(columns=labels).corr()
 
         section("Dynamic correlation matrix", "Recalculated from the currently selected banks and years.")
         fig = px.imshow(
@@ -700,7 +811,7 @@ elif page == "Risk Relationships":
             color_continuous_scale=[ACCENT, "#FAFAFA", CARBON],
             aspect="auto"
         )
-        st.plotly_chart(polish(fig, 420, hovermode="closest"), use_container_width=True)
+        st.plotly_chart(polish(fig, 400, hovermode="closest"), use_container_width=True, config=PLOT_CONFIG)
         st.caption(f"Current selection: {len(filtered)} bank-year records. Pairwise correlations use available observations.")
 
         section("Explore two indicators")
@@ -710,7 +821,7 @@ elif page == "Risk Relationships":
         with c2:
             y = st.selectbox("Y-axis indicator", list(labels.values()), index=1)
 
-        plot_data = filtered[cols].apply(pd.to_numeric, errors="coerce").rename(columns=labels)
+        plot_data = filtered[cols].rename(columns=labels).copy()
         plot_data["Bank_Name"] = filtered["Bank_Name"].values
         plot_data["Year"] = filtered["Year"].values
         plot_data = plot_data.dropna(subset=[x, y])
@@ -720,8 +831,8 @@ elif page == "Risk Relationships":
                 hover_data=["Year"], trendline="ols",
                 color_discrete_sequence=SERIES_COLORS
             )
-            fig.update_traces(marker=dict(size=10, opacity=0.88, line=dict(width=1, color="#FFFFFF")))
-            st.plotly_chart(polish(fig, 420, hovermode="closest"), use_container_width=True)
+            fig.update_traces(marker=dict(size=9, opacity=0.88, line=dict(width=1, color="#FFFFFF")))
+            st.plotly_chart(polish(fig, 400, hovermode="closest"), use_container_width=True, config=PLOT_CONFIG)
             r = plot_data[x].corr(plot_data[y])
             if pd.notna(r):
                 insight(f"Pearson correlation between {x} and {y} for the current selection is {r:.2f}. This indicates association, not causation.")
@@ -793,7 +904,7 @@ elif page == "Research Findings":
 
         st.markdown('<div class="finding-card"><h4>3. NPL and profitability relationships</h4>', unsafe_allow_html=True)
         if not filtered.empty:
-            p = filtered[["Gross_NPL_Ratio_pct_Calculated", "ROA_pct_Calculated", "ROE_pct_Calculated"]].apply(pd.to_numeric, errors="coerce")
+            p = filtered[["Gross_NPL_Ratio_pct_Calculated", "ROA_pct_Calculated", "ROE_pct_Calculated"]]
             r1 = p["Gross_NPL_Ratio_pct_Calculated"].corr(p["ROA_pct_Calculated"])
             r2 = p["Gross_NPL_Ratio_pct_Calculated"].corr(p["ROE_pct_Calculated"])
             st.write(f"Current-filter Pearson correlations: NPL vs ROA = **{r1:.2f}**; NPL vs ROE = **{r2:.2f}**." if pd.notna(r1) and pd.notna(r2) else "Insufficient paired observations to calculate both correlations.")
