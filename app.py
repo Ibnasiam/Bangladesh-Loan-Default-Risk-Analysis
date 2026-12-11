@@ -778,7 +778,6 @@ elif page == "Visual Analysis Lab":
                     hole=0.62,
                     color="Bank_Name",
                     color_discrete_sequence=SERIES_COLORS,
-                    hover_data={"Gross_NPL_BDT_mn": ":,.2f"},
                 )
                 fig.update_traces(
                     textposition="inside",
