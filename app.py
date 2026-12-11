@@ -489,6 +489,7 @@ PAGES = [
     "Executive Overview",
     "Banking Sector",
     "Selected Bank Analysis",
+    "Visual Analysis Lab",
     "Financial Indicators",
     "Risk Relationships",
     "Data Quality & Sources",
@@ -741,7 +742,253 @@ elif page == "Selected Bank Analysis":
         csv_download(stats, "Download comparison table", "bank_comparison.csv")
 
 
-# =========================== 4. FINANCIAL INDICATORS ===========================
+
+# =========================== 4. VISUAL ANALYSIS LAB ===========================
+elif page == "Visual Analysis Lab":
+    section(
+        "Visual Analysis Lab",
+        "Additional chart types selected to answer specific research questions."
+    )
+
+    if filtered.empty:
+        st.warning("No observations match the current bank and year filters.")
+    else:
+        # 1. Donut chart: composition of gross NPL amount in the latest common year.
+        section(
+            "Gross NPL amount composition",
+            "Share of the selected banks' combined gross NPL amount in the latest available year."
+        )
+        donut_data = filtered.copy()
+        donut_data["Gross_NPL_BDT_mn"] = num(donut_data, "Gross_NPL_BDT_mn")
+        donut_data = donut_data.dropna(subset=["Year", "Gross_NPL_BDT_mn"])
+        donut_data = donut_data[donut_data["Gross_NPL_BDT_mn"] > 0]
+
+        if not donut_data.empty:
+            latest_common_year = int(donut_data["Year"].max())
+            latest_npl = (
+                donut_data[donut_data["Year"] == latest_common_year]
+                .groupby("Bank_Name", as_index=False)["Gross_NPL_BDT_mn"]
+                .sum()
+            )
+            if latest_npl["Gross_NPL_BDT_mn"].sum() > 0:
+                fig = px.pie(
+                    latest_npl,
+                    names="Bank_Name",
+                    values="Gross_NPL_BDT_mn",
+                    hole=0.62,
+                    color="Bank_Name",
+                    color_discrete_sequence=SERIES_COLORS,
+                    hover_data={"Gross_NPL_BDT_mn": ":,.2f"},
+                )
+                fig.update_traces(
+                    textposition="inside",
+                    textinfo="percent",
+                    marker=dict(line=dict(color="#FFFFFF", width=2)),
+                    hovertemplate="<b>%{label}</b><br>Gross NPL: ৳%{value:,.2f} mn<br>Share: %{percent}<extra></extra>"
+                )
+                fig.add_annotation(
+                    text=f"<b>{latest_common_year}</b><br><span style='font-size:11px'>Financial year</span>",
+                    x=0.5, y=0.5, showarrow=False,
+                    font=dict(size=16, color=CARBON)
+                )
+                st.plotly_chart(
+                    polish(fig, 420, hovermode="closest"),
+                    use_container_width=True,
+                    config=PLOT_CONFIG
+                )
+                st.caption(
+                    "This chart compares absolute gross NPL amounts. A larger share may reflect a larger loan book, "
+                    "so it should not be interpreted as the highest NPL risk ratio."
+                )
+            else:
+                st.info("Gross NPL amounts sum to zero for the latest available year.")
+        else:
+            st.info("Gross NPL amount data is unavailable for the current selection.")
+
+        st.divider()
+
+        # 2. Histogram: distribution of observed bank-year NPL ratios.
+        section(
+            "Distribution of NPL ratios",
+            "Shows how the selected bank-year NPL observations are distributed."
+        )
+        hist_data = filtered.copy()
+        hist_data["Gross_NPL_Ratio_pct_Calculated"] = num(
+            hist_data, "Gross_NPL_Ratio_pct_Calculated"
+        )
+        hist_data = hist_data.dropna(subset=["Gross_NPL_Ratio_pct_Calculated"])
+
+        if not hist_data.empty:
+            fig = px.histogram(
+                hist_data,
+                x="Gross_NPL_Ratio_pct_Calculated",
+                color_discrete_sequence=[ACCENT],
+                nbins=10,
+                marginal="box",
+                labels={"Gross_NPL_Ratio_pct_Calculated": "Calculated NPL ratio (%)"},
+                hover_data=["Bank_Name", "Year"]
+            )
+            fig.update_traces(
+                marker_line_color="#FFFFFF",
+                marker_line_width=1,
+                opacity=0.86
+            )
+            st.plotly_chart(
+                polish(fig, 410, hovermode="closest"),
+                use_container_width=True,
+                config=PLOT_CONFIG
+            )
+            st.caption(
+                f"Observations included: {len(hist_data)} bank-year records. "
+                "The histogram describes the distribution, not a forecast."
+            )
+        else:
+            st.info("No calculated NPL ratio observations for the selected filters.")
+
+        st.divider()
+
+        # 3. Radar chart: normalized indicator profile, not an overall score.
+        section(
+            "Financial indicator profile by bank",
+            "A normalized profile of NPL, ROA, ROE and provision coverage."
+        )
+        radar_cols = [
+            "Gross_NPL_Ratio_pct_Calculated",
+            "ROA_pct_Calculated",
+            "ROE_pct_Calculated",
+            "Provision_Coverage_pct_Calculated"
+        ]
+        radar_labels = {
+            "Gross_NPL_Ratio_pct_Calculated": "NPL (lower is better)",
+            "ROA_pct_Calculated": "ROA",
+            "ROE_pct_Calculated": "ROE",
+            "Provision_Coverage_pct_Calculated": "Provision Coverage"
+        }
+
+        radar_base = filtered[["Bank_Name"] + radar_cols].copy()
+        for col in radar_cols:
+            radar_base[col] = num(radar_base, col)
+        radar_avg = radar_base.groupby("Bank_Name")[radar_cols].mean()
+
+        if len(radar_avg) >= 2:
+            radar_scaled = radar_avg.copy()
+            for col in radar_cols:
+                low = radar_avg[col].min()
+                high = radar_avg[col].max()
+                if pd.isna(low) or pd.isna(high):
+                    radar_scaled[col] = np.nan
+                elif high == low:
+                    radar_scaled[col] = 50.0
+                else:
+                    radar_scaled[col] = (radar_avg[col] - low) / (high - low) * 100
+
+            # Reverse NPL so that a higher plotted value means a relatively lower NPL ratio.
+            radar_scaled[radar_cols[0]] = 100 - radar_scaled[radar_cols[0]]
+            radar_scaled = radar_scaled.rename(columns=radar_labels)
+
+            radar_fig = go.Figure()
+            for bank_name, row in radar_scaled.iterrows():
+                values = row.tolist()
+                values_closed = values + [values[0]]
+                categories = list(radar_scaled.columns)
+                categories_closed = categories + [categories[0]]
+                radar_fig.add_trace(go.Scatterpolar(
+                    r=values_closed,
+                    theta=categories_closed,
+                    name=bank_name,
+                    fill="toself",
+                    opacity=0.20,
+                    line=dict(width=2)
+                ))
+
+            radar_fig.update_layout(
+                polar=dict(
+                    radialaxis=dict(
+                        visible=True,
+                        range=[0, 100],
+                        tickvals=[0, 25, 50, 75, 100],
+                        gridcolor="#E4E4E7"
+                    ),
+                    angularaxis=dict(gridcolor="#E4E4E7")
+                )
+            )
+            st.plotly_chart(
+                polish(radar_fig, 500, hovermode="closest"),
+                use_container_width=True,
+                config=PLOT_CONFIG
+            )
+            st.caption(
+                "Values are min-max normalized within the currently selected banks. "
+                "NPL is reversed so a higher value indicates a relatively lower NPL ratio. "
+                "This is a visual comparison only, not a composite performance score."
+            )
+        else:
+            st.info("Select at least two banks to compare their indicator profiles.")
+
+        st.divider()
+
+        # 4. Waterfall chart: annual percentage-point movement in sector NPL ratio.
+        section(
+            "Year-over-year movement in sector NPL ratio",
+            "Shows the annual percentage-point increase or decrease in the available calculated sector ratio."
+        )
+        waterfall_data = sector.dropna(
+            subset=["Year", "Gross_NPL_Ratio_pct_Calculated"]
+        ).sort_values("Year").copy()
+        waterfall_data["Gross_NPL_Ratio_pct_Calculated"] = num(
+            waterfall_data, "Gross_NPL_Ratio_pct_Calculated"
+        )
+        waterfall_data = waterfall_data.dropna(
+            subset=["Gross_NPL_Ratio_pct_Calculated"]
+        )
+
+        if len(waterfall_data) >= 2:
+            years_w = waterfall_data["Year"].astype(int).astype(str).tolist()
+            ratios_w = waterfall_data["Gross_NPL_Ratio_pct_Calculated"].tolist()
+            changes_w = [ratios_w[0]] + [
+                ratios_w[i] - ratios_w[i - 1] for i in range(1, len(ratios_w))
+            ]
+            measures = ["absolute"] + ["relative"] * (len(changes_w) - 1)
+            labels_w = [f"{changes_w[0]:.2f} pp"] + [
+                f"{v:+.2f} pp" for v in changes_w[1:]
+            ]
+
+            waterfall_fig = go.Figure(go.Waterfall(
+                name="NPL movement",
+                x=years_w,
+                y=changes_w,
+                measure=measures,
+                text=labels_w,
+                textposition="outside",
+                connector={"line": {"color": "#A1A1AA", "width": 1}},
+                increasing={"marker": {"color": ACCENT}},
+                decreasing={"marker": {"color": "#0F766E"}},
+                totals={"marker": {"color": CARBON}}
+            ))
+            waterfall_fig.update_layout(
+                yaxis_title="NPL ratio movement (percentage points)",
+                showlegend=False
+            )
+            st.plotly_chart(
+                polish(waterfall_fig, 420, hovermode="x"),
+                use_container_width=True,
+                config=PLOT_CONFIG
+            )
+            st.caption(
+                "The first bar is the first available NPL ratio level. Later bars show changes "
+                "from the previous available observation, which may skip calendar years where data is missing."
+            )
+        else:
+            st.info("At least two available sector NPL observations are needed for a waterfall chart.")
+
+        note(
+            "Chart selection is based on the available dataset. Donut charts show amount composition, "
+            "histograms show distributions, radar charts show normalized profiles, and waterfall charts "
+            "show period-to-period movement. These visuals do not establish causation."
+        )
+
+
+# =========================== 5. FINANCIAL INDICATORS ===========================
 elif page == "Financial Indicators":
     section("Financial Performance", "Compare profitability and provision coverage across selected banks.")
     if filtered.empty:
@@ -790,7 +1037,7 @@ elif page == "Financial Indicators":
     note("ROA and ROE use calculated values for consistent comparison. Provision Coverage is a project-calculated indicator, not automatically a regulatory adequacy ratio.")
 
 
-# =========================== 5. RISK RELATIONSHIPS ===========================
+# =========================== 6. RISK RELATIONSHIPS ===========================
 elif page == "Risk Relationships":
     section("Risk Relationship Analysis", "Explore relationships among NPL ratio, profitability and provision coverage.")
     if filtered.empty:
@@ -841,7 +1088,7 @@ elif page == "Risk Relationships":
     note("Filtered dashboard correlations can differ from the full-sample correlations reported in the research notebook.")
 
 
-# =========================== 6. DATA QUALITY & SOURCES ===========================
+# =========================== 7. DATA QUALITY & SOURCES ===========================
 elif page == "Data Quality & Sources":
     section("Data Quality & Source Transparency", "Inspect dataset coverage, missing values, duplicates and source documentation.")
     frames = {"Sector Annual": sector, "Sector Bank Type": bank_type, "Selected Banks": banks, "Source Log": sources}
@@ -886,7 +1133,7 @@ elif page == "Data Quality & Sources":
     note("Cell completeness is a structural check only. It does not independently establish the reliability or accuracy of the underlying sources.")
 
 
-# =========================== 7. RESEARCH FINDINGS ===========================
+# =========================== 8. RESEARCH FINDINGS ===========================
 elif page == "Research Findings":
     section("Research Findings & Interpretation", "Current-filter findings are calculated from the loaded dataset.")
     sector_valid = sector.dropna(subset=["Gross_NPL_Ratio_pct_Calculated"]).sort_values("Year")
